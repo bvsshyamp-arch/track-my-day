@@ -12,7 +12,7 @@
 <div class="section">Task progress · last 7 days</div><div class="card"><div id="taskChart" class="chart"></div><p class="muted" id="taskChartCaption">Track tasks you set and finish.</p></div>
 <div class="section">Consistency calendar</div><div class="card"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="calendarMonth"></strong><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><p class="muted">Highlighted days = you studied or completed a task.</p></div>
 <div class="section">Today's mood</div><div class="card"><div class="stat" id="moodstat">—</div><div class="moods" id="moods"></div><button class="secondary" data-go="journalPage">Open journal →</button></div>
-<div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div><div class="section">Quick mood check-in</div><div class="card"><div class="moods" id="moods"></div><button class="secondary" data-go="journalPage">Open journal →</button></div></section>
+<div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
 <section class="page" id="habitsPage"><div class="welcome"><h2>Habits</h2></div><div class="card"><div id="habitsFull"></div><p class="muted">Daily completion syncs to your account.</p></div></section>
 <section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?"></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="primary" id="savejournal">Save journal</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section>
 <section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
@@ -250,21 +250,23 @@ function resetStudyTimer() {
     return;
   }
 
-  const { error: saveError } = await db
+  const { data: savedSession, error: saveError } = await db
     .from('study_sessions')
     .insert({
       subject: subject,
       duration_minutes: Math.floor(durationSeconds / 60),
       duration_seconds: durationSeconds,
       notes: notes
-    });
+    })
+    .select('id')
+    .single();
 
   if (saveError) {
     error(saveError);
     return;
   }
 
-  if(savedSession?.id)await awardXP('study',savedSession.id);
+  if (savedSession?.id) await awardXP('study', savedSession.id);
   $('#studySubject').value = '';
   $('#studyMinutes').value = '';
   $('#studySeconds').value = '';
