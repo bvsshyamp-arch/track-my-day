@@ -21,6 +21,8 @@
     <button class="nav" id="startStudyBtn" onclick="startStudyTimer()">Start</button>
     <button class="nav" id="pauseStudyBtn" onclick="pauseStudyTimer()">Pause</button>
     <button class="nav" onclick="stopStudyTimer()">Stop</button>
+    <button class="nav" onclick="resetStudyTimer()">Reset</button>
+    
   </div>
 
   <h3>Record a Study Session</h3>
@@ -28,8 +30,8 @@
   <label class="muted">Subject</label>
   <input class="field" id="studySubject" placeholder="e.g. Mathematics">
 
-  <label class="muted">Duration (minutes)</label>
-  <input class="field" id="studyDuration" type="number" min="1" placeholder="e.g. 45">
+  <label class="muted">Duration (seconds)</label>
+  <input class="field" id="studyDuration" type="number" min="1" placeholder="e.g. 125">
 
   <label class="muted">Notes</label>
   <textarea class="field" id="studyNotes" placeholder="What did you study today?"></textarea>
@@ -117,9 +119,10 @@ function stopStudyTimer() {
   clearInterval(studyInterval);
   studyInterval = null;
 
-  const minutes = Math.floor(studyElapsedMs / 60000);
-  if (minutes > 0) {
-    $('#studyDuration').value = minutes;
+  const seconds = Math.floor(studyElapsedMs / 1000);
+
+  if (seconds > 0) {
+    $('#studyDuration').value = seconds;
   }
 
   $('#timerStatus').textContent = 'Stopped — save your session!';
@@ -137,11 +140,11 @@ function resetStudyTimer() {
 }
 
 // SAVE STUDY SESSION TO SUPABASE
-async function saveStudySession() {
+  async function saveStudySession() {
   if (studyStartedAt !== null) stopStudyTimer();
 
   const subject = $('#studySubject').value.trim();
-  const duration = Number($('#studyDuration').value);
+  const durationSeconds = Number($('#studyDuration').value);
   const notes = $('#studyNotes').value.trim();
 
   if (!subject) {
@@ -149,8 +152,8 @@ async function saveStudySession() {
     return;
   }
 
-  if (!Number.isInteger(duration) || duration < 1) {
-    alert('Please enter a valid duration of at least 1 minute.');
+  if (!Number.isInteger(durationSeconds) || durationSeconds < 1) {
+    alert('Please enter a valid duration in seconds.');
     return;
   }
 
@@ -158,7 +161,8 @@ async function saveStudySession() {
     .from('study_sessions')
     .insert({
       subject: subject,
-      duration_minutes: duration,
+      duration_minutes: Math.floor(durationSeconds / 60),
+      duration_seconds: durationSeconds,
       notes: notes
     });
 
@@ -176,12 +180,11 @@ async function saveStudySession() {
 
   $('#timerStatus').textContent = 'Session saved successfully!';
 }
-
 // DISPLAY SAVED STUDY HISTORY
 async function loadStudyHistory() {
   const { data, error: historyError } = await db
     .from('study_sessions')
-    .select('id, subject, duration_minutes, notes, studied_at')
+    .select('id, subject, duration_minutes,duration_seconds, notes, studied_at')
     .order('studied_at', { ascending: false })
     .limit(30);
 
@@ -211,9 +214,16 @@ async function loadStudyHistory() {
 
     const duration = document.createElement('p');
     duration.className = 'muted';
-    duration.textContent =
-      `${session.duration_minutes} minutes · ` +
-      new Date(session.studied_at).toLocaleString();
+    const totalSeconds = session.duration_seconds ??
+  (session.duration_minutes * 60);
+
+const hh = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+const mm = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+const ss = String(totalSeconds % 60).padStart(2, '0');
+
+duration.textContent =
+  `${hh}:${mm}:${ss} · ` +
+  new Date(session.studied_at).toLocaleString();
 
     details.append(title, duration);
 
