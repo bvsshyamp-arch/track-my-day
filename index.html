@@ -8,7 +8,40 @@
 <section class="page active" id="home"><div class="welcome"><div><h2 id="greet">Your day</h2><p class="muted">Your personal snapshot.</p></div><span class="muted" id="date"></span></div><div class="grid"><div class="card"><span class="muted">Tasks completed</span><div class="stat" id="taskstat">0/0</div></div><div class="card"><span class="muted">Habits completed</span><div class="stat" id="habitstat">0/0</div></div><div class="card"><span class="muted">Today's mood</span><div class="stat" id="moodstat">—</div></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div><div class="section">Quick mood check-in</div><div class="card"><div class="moods" id="moods"></div><button class="secondary" data-go="journalPage">Open journal →</button></div></section>
 <section class="page" id="habitsPage"><div class="welcome"><h2>Habits</h2></div><div class="card"><div id="habitsFull"></div><p class="muted">Daily completion syncs to your account.</p></div></section>
 <section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?"></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="primary" id="savejournal">Save journal</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section>
-<section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3><p class="muted">Subject tracking and study sessions are coming in the next build.</p></div></section><section class="page" id="goalsPage"><div class="card"><h3>Goal board</h3><p class="muted">Goals and milestones are coming in the next build.</p></div></section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+<section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
+<div class="study-tracker">
+  <h3>Study Timer</h3>
+
+  <div class="card" style="text-align:center;padding:24px">
+    <div id="studyTimer" style="font-size:42px;font-weight:bold;font-variant-numeric:tabular-nums">
+      00:00:00
+    </div>
+    <p id="timerStatus" class="muted">Ready to focus?</p>
+
+    <button class="nav" id="startStudyBtn" onclick="startStudyTimer()">Start</button>
+    <button class="nav" id="pauseStudyBtn" onclick="pauseStudyTimer()">Pause</button>
+    <button class="nav" onclick="stopStudyTimer()">Stop</button>
+  </div>
+
+  <h3>Record a Study Session</h3>
+
+  <label class="muted">Subject</label>
+  <input class="field" id="studySubject" placeholder="e.g. Mathematics">
+
+  <label class="muted">Duration (minutes)</label>
+  <input class="field" id="studyDuration" type="number" min="1" placeholder="e.g. 45">
+
+  <label class="muted">Notes</label>
+  <textarea class="field" id="studyNotes" placeholder="What did you study today?"></textarea>
+
+  <button class="nav active" onclick="saveStudySession()">Save Study Session</button>
+
+  <h3>Study History</h3>
+  <div id="studyHistory">
+    <p class="muted">Your saved sessions will appear here.</p>
+  </div>
+</div>
+</div></section><section class="page" id="goalsPage"><div class="card"><h3>Goal board</h3><p class="muted">Goals and milestones are coming in the next build.</p></div></section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toISOString().slice(0,10);let tasks=[],habits=[],done=new Set(),journal=null,mood=null;
@@ -25,8 +58,175 @@ const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔
 $('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
 $('#savejournal').onclick=async()=>{let content=$('#journaltext').value;let r=journal?await db.from('journal_entries').update({content}).eq('id',journal.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';await load()};
 function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
-async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try{await load()}catch(e){error(e)}}
+async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try {
+  await load();
+  await loadStudyHistory();
+} catch(e) {
+  error(e);
+}}
 $('#signup').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6)return message('Enter a valid email and password of at least 6 characters.','error');message('Creating account…');let {data,error:e}=await db.auth.signUp({email,password});if(e)return message(e.message,'error');if(data.session)enter(data.user);else message('Account created. Check your email for a confirmation link, then sign in.','ok')};
 $('#signin').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||!password)return message('Enter your email and password.','error');message('Signing in…');let {data,error:e}=await db.auth.signInWithPassword({email,password});if(e)return message(e.message,'error');enter(data.user)};
 $('#signout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.getSession().then(({data,error:e})=>{if(e)return error(e);if(data.session)enter(data.session.user)});
+
+// STUDY TIMER
+let studyElapsedMs = 0;
+let studyStartedAt = null;
+let studyInterval = null;
+
+function updateStudyTimer() {
+  const totalMs = studyElapsedMs +
+    (studyStartedAt ? Date.now() - studyStartedAt : 0);
+
+  const totalSeconds = Math.floor(totalMs / 1000);
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+
+  $('#studyTimer').textContent = `${hours}:${minutes}:${seconds}`;
+}
+
+function startStudyTimer() {
+  if (studyStartedAt !== null) return;
+
+  studyStartedAt = Date.now();
+  $('#timerStatus').textContent = 'Focus time!';
+
+  studyInterval = setInterval(updateStudyTimer, 250);
+  updateStudyTimer();
+}
+
+function pauseStudyTimer() {
+  if (studyStartedAt === null) return;
+
+  studyElapsedMs += Date.now() - studyStartedAt;
+  studyStartedAt = null;
+
+  clearInterval(studyInterval);
+  studyInterval = null;
+
+  $('#timerStatus').textContent = 'Paused';
+  updateStudyTimer();
+}
+
+function stopStudyTimer() {
+  if (studyStartedAt !== null) {
+    studyElapsedMs += Date.now() - studyStartedAt;
+    studyStartedAt = null;
+  }
+
+  clearInterval(studyInterval);
+  studyInterval = null;
+
+  const minutes = Math.floor(studyElapsedMs / 60000);
+  if (minutes > 0) {
+    $('#studyDuration').value = minutes;
+  }
+
+  $('#timerStatus').textContent = 'Stopped — save your session!';
+  updateStudyTimer();
+}
+
+function resetStudyTimer() {
+  clearInterval(studyInterval);
+  studyInterval = null;
+  studyElapsedMs = 0;
+  studyStartedAt = null;
+
+  $('#studyTimer').textContent = '00:00:00';
+  $('#timerStatus').textContent = 'Ready to focus?';
+}
+
+// SAVE STUDY SESSION TO SUPABASE
+async function saveStudySession() {
+  if (studyStartedAt !== null) stopStudyTimer();
+
+  const subject = $('#studySubject').value.trim();
+  const duration = Number($('#studyDuration').value);
+  const notes = $('#studyNotes').value.trim();
+
+  if (!subject) {
+    alert('Please enter a subject.');
+    return;
+  }
+
+  if (!Number.isInteger(duration) || duration < 1) {
+    alert('Please enter a valid duration of at least 1 minute.');
+    return;
+  }
+
+  const { error: saveError } = await db
+    .from('study_sessions')
+    .insert({
+      subject: subject,
+      duration_minutes: duration,
+      notes: notes
+    });
+
+  if (saveError) {
+    error(saveError);
+    return;
+  }
+
+  $('#studySubject').value = '';
+  $('#studyDuration').value = '';
+  $('#studyNotes').value = '';
+
+  resetStudyTimer();
+  await loadStudyHistory();
+
+  $('#timerStatus').textContent = 'Session saved successfully!';
+}
+
+// DISPLAY SAVED STUDY HISTORY
+async function loadStudyHistory() {
+  const { data, error: historyError } = await db
+    .from('study_sessions')
+    .select('id, subject, duration_minutes, notes, studied_at')
+    .order('studied_at', { ascending: false })
+    .limit(30);
+
+  if (historyError) {
+    error(historyError);
+    return;
+  }
+
+  const history = $('#studyHistory');
+  history.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    history.innerHTML =
+      '<p class="muted">No study sessions yet. Start your first one!</p>';
+    return;
+  }
+
+  data.forEach(session => {
+    const card = document.createElement('div');
+    card.className = 'row';
+
+    const details = document.createElement('div');
+    details.style.flex = '1';
+
+    const title = document.createElement('strong');
+    title.textContent = session.subject;
+
+    const duration = document.createElement('p');
+    duration.className = 'muted';
+    duration.textContent =
+      `${session.duration_minutes} minutes · ` +
+      new Date(session.studied_at).toLocaleString();
+
+    details.append(title, duration);
+
+    if (session.notes) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = session.notes;
+      details.append(note);
+    }
+
+    card.append(details);
+    history.append(card);
+  });
+}
+
 </script></body></html>
