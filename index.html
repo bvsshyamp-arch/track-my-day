@@ -30,8 +30,12 @@
   <label class="muted">Subject</label>
   <input class="field" id="studySubject" placeholder="e.g. Mathematics">
 
-  <label class="muted">Duration (seconds)</label>
-  <input class="field" id="studyDuration" type="number" min="1" placeholder="e.g. 125">
+  <label class="muted">Duration</label>
+  <div class="two">
+    <div><label class="muted" for="studyMinutes">Minutes</label><input class="field" id="studyMinutes" type="number" min="0" step="1" placeholder="e.g. 25"></div>
+    <div><label class="muted" for="studySeconds">Seconds</label><input class="field" id="studySeconds" type="number" min="0" max="59" step="1" placeholder="e.g. 30"></div>
+  </div>
+  <p class="muted">Enter both parts, for example 25 minutes and 30 seconds.</p>
 
   <label class="muted">Notes</label>
   <textarea class="field" id="studyNotes" placeholder="What did you study today?"></textarea>
@@ -43,21 +47,62 @@
     <p class="muted">Your saved sessions will appear here.</p>
   </div>
 </div>
-</div></section><section class="page" id="goalsPage"><div class="card"><h3>Goal board</h3><p class="muted">Goals and milestones are coming in the next build.</p></div></section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+</div></section><section class="page" id="goalsPage">
+  <div class="welcome"><div><h2>Goal board</h2><p class="muted">Small steps make big goals achievable.</p></div></div>
+  <div class="card">
+    <label class="muted" for="goalTitle">Goal</label>
+    <input class="field" id="goalTitle" maxlength="120" placeholder="e.g. Finish Python fundamentals">
+    <label class="muted" for="goalDescription">Description (optional)</label>
+    <textarea class="field" id="goalDescription" rows="2" placeholder="What does success look like?"></textarea>
+    <button class="primary" id="addGoal">Add goal</button>
+  </div>
+  <div class="section">My goals</div>
+  <div class="card"><div id="goalsList"><p class="muted">Loading your goals...</p></div></div>
+</section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toISOString().slice(0,10);let tasks=[],habits=[],done=new Set(),journal=null,mood=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toISOString().slice(0,10);let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[];
 $('#date').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',weekday:'short'});$('#journaldate').textContent=new Date().toLocaleDateString(undefined,{dateStyle:'full'});
 function message(t,c=''){ $('#msg').textContent=t;$('#msg').className='msg '+c}
 function error(e){console.error(e);$('#cloud').textContent='Sync issue';message(e.message||'Database request failed. Check the setup instructions.','error')}
-async function load(){ $('#cloud').textContent='Syncing…';let results=await Promise.all([db.from('tasks').select('*').eq('task_date',today).order('created_at'),db.from('habits').select('*').eq('active',true).order('created_at'),db.from('habit_completions').select('habit_id').eq('completed_date',today),db.from('journal_entries').select('*').eq('entry_date',today).maybeSingle(),db.from('mood_entries').select('*').gte('recorded_at',today+'T00:00:00').lt('recorded_at',new Date(Date.now()+86400000).toISOString().slice(0,10)+'T00:00:00').order('recorded_at',{ascending:false}).limit(1)]);for(let r of results)if(r.error)throw r.error;tasks=results[0].data||[];habits=results[1].data||[];done=new Set((results[2].data||[]).map(x=>x.habit_id));journal=results[3].data;mood=(results[4].data||[])[0]||null;$('#journaltext').value=journal?.content||'';render();$('#cloud').textContent='☁ Synced'}
+async function load(){ $('#cloud').textContent='Syncing…';let results=await Promise.all([db.from('tasks').select('*').eq('task_date',today).order('created_at'),db.from('habits').select('*').eq('active',true).order('created_at'),db.from('habit_completions').select('habit_id').eq('completed_date',today),db.from('journal_entries').select('*').eq('entry_date',today).maybeSingle(),db.from('mood_entries').select('*').gte('recorded_at',today+'T00:00:00').lt('recorded_at',new Date(Date.now()+86400000).toISOString().slice(0,10)+'T00:00:00').order('recorded_at',{ascending:false}).limit(1),db.from('goals').select('*').order('created_at',{ascending:false})]);for(let r of results)if(r.error)throw r.error;tasks=results[0].data||[];habits=results[1].data||[];done=new Set((results[2].data||[]).map(x=>x.habit_id));journal=results[3].data;mood=(results[4].data||[])[0]||null;goals=results[5].data||[];$('#journaltext').value=journal?.content||'';render();$('#cloud').textContent='☁ Synced'}
 function renderList(target,items,kind){let el=$(target);el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('label');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;row.append(cb,span);if(kind==='task'){let del=document.createElement('button');del.className='secondary';del.textContent='×';del.style.marginLeft='auto';del.onclick=async()=>{let r=await db.from('tasks').delete().eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del)}el.append(row)})}
-function render(){renderList('#tasks',tasks,'task');renderList('#habits',habits,'habit');renderList('#habitsFull',habits,'habit');$('#taskstat').textContent=tasks.filter(x=>x.completed).length+'/'+tasks.length;$('#habitstat').textContent=done.size+'/'+habits.length;let m=mood?.mood||'';$('#moodstat').textContent=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[m]||'—';$$('.mood').forEach(b=>b.classList.toggle('selected',b.dataset.mood===m))}
+function render(){
+  renderList('#tasks',tasks,'task');renderList('#habits',habits,'habit');renderList('#habitsFull',habits,'habit');
+  renderGoals();
+  $('#taskstat').textContent=tasks.filter(x=>x.completed).length+'/'+tasks.length;
+  $('#habitstat').textContent=done.size+'/'+habits.length;
+  let m=mood?.mood||'';
+  $('#moodstat').textContent=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[m]||'—';
+  $$('.mood').forEach(b=>b.classList.toggle('selected',b.dataset.mood===m))
+}
+function renderGoals(){
+  const el=$('#goalsList'); if(!el)return; el.innerHTML='';
+  if(!goals.length){el.innerHTML='<p class="muted">No goals yet. Add your first goal above.</p>';return}
+  goals.forEach(goal=>{
+    const row=document.createElement('div');row.className='row'+(goal.completed?' done':'');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!goal.completed;cb.setAttribute('aria-label','Mark goal complete');
+    cb.onchange=async()=>{const r=await db.from('goals').update({completed:cb.checked}).eq('id',goal.id);if(r.error)return error(r.error);await load()};
+    const details=document.createElement('div');details.style.flex='1';
+    const title=document.createElement('strong');title.textContent=goal.title||'Untitled goal';details.append(title);
+    if(goal.description){const desc=document.createElement('p');desc.className='muted';desc.textContent=goal.description;details.append(desc)}
+    const del=document.createElement('button');del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Delete goal');
+    del.onclick=async()=>{if(!confirm('Delete this goal?'))return;const r=await db.from('goals').delete().eq('id',goal.id);if(r.error)return error(r.error);await load()};
+    row.append(cb,details,del);el.append(row);
+  });
+}
+async function addGoal(){
+  const title=$('#goalTitle').value.trim(),description=$('#goalDescription').value.trim();
+  if(!title){$('#goalTitle').focus();return}
+  const r=await db.from('goals').insert({title,description,completed:false});
+  if(r.error)return error(r.error);
+  $('#goalTitle').value='';$('#goalDescription').value='';await load();
+}
 async function addTask(){let title=$('#tasktitle').value.trim();if(!title)return;let r=await db.from('tasks').insert({title,task_date:today});if(r.error)return error(r.error);$('#tasktitle').value='';await load()}
 async function addHabit(){let name=$('#habitname').value.trim();if(!name)return;let r=await db.from('habits').insert({name});if(r.error)return error(r.error);$('#habitname').value='';await load()}
 async function setMood(v){let r=await db.from('mood_entries').insert({mood:v});if(r.error)return error(r.error);await load()}
 const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔'],['Stressed','😣']];['#moods','#moods2'].forEach(s=>{moodOptions.forEach(([v,emoji])=>{let b=document.createElement('button');b.className='mood';b.dataset.mood=v;b.innerHTML=emoji+'<small>'+v+'</small>';b.onclick=()=>setMood(v);$(s).append(b)})});
-$('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
+$('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#addGoal').onclick=addGoal;$('#goalTitle').onkeydown=e=>{if(e.key==='Enter')addGoal()};$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
 $('#savejournal').onclick=async()=>{let content=$('#journaltext').value;let r=journal?await db.from('journal_entries').update({content}).eq('id',journal.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';await load()};
 function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try {
@@ -119,10 +164,10 @@ function stopStudyTimer() {
   clearInterval(studyInterval);
   studyInterval = null;
 
-  const seconds = Math.floor(studyElapsedMs / 1000);
-
-  if (seconds > 0) {
-    $('#studyDuration').value = seconds;
+  const totalSeconds = Math.floor(studyElapsedMs / 1000);
+  if (totalSeconds > 0) {
+    $('#studyMinutes').value = Math.floor(totalSeconds / 60);
+    $('#studySeconds').value = totalSeconds % 60;
   }
 
   $('#timerStatus').textContent = 'Stopped — save your session!';
@@ -144,7 +189,9 @@ function resetStudyTimer() {
   if (studyStartedAt !== null) stopStudyTimer();
 
   const subject = $('#studySubject').value.trim();
-  const durationSeconds = Number($('#studyDuration').value);
+  const minutes = Number($('#studyMinutes').value || 0);
+  const seconds = Number($('#studySeconds').value || 0);
+  const durationSeconds = minutes * 60 + seconds;
   const notes = $('#studyNotes').value.trim();
 
   if (!subject) {
@@ -152,8 +199,8 @@ function resetStudyTimer() {
     return;
   }
 
-  if (!Number.isInteger(durationSeconds) || durationSeconds < 1) {
-    alert('Please enter a valid duration in seconds.');
+  if (!Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || seconds < 0 || seconds > 59 || durationSeconds < 1) {
+    alert('Enter whole minutes (0 or more) and seconds (0–59), with a total duration greater than zero.');
     return;
   }
 
@@ -172,7 +219,8 @@ function resetStudyTimer() {
   }
 
   $('#studySubject').value = '';
-  $('#studyDuration').value = '';
+  $('#studyMinutes').value = '';
+  $('#studySeconds').value = '';
   $('#studyNotes').value = '';
 
   resetStudyTimer();
