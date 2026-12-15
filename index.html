@@ -1,20 +1,35 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Track My Day</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--card:#151d31;--ink:#edf2ff;--muted:#9aa8c2;--line:#29344d;--a:#8b9cff;--soft:#263254;--green:#43d9a3;--gold:#f6c75b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 55%);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1050px;margin:auto;padding:22px 16px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{display:flex;gap:10px;align-items:center}.logo{background:var(--a);color:white;border-radius:12px;padding:9px 13px;font-weight:800}.brand h1{font-size:18px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:0}.muted{color:var(--muted);font-size:12px}.auth,.card,.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 28px #0002}.auth{max-width:420px;margin:7vh auto;box-shadow:0 8px 25px #00000008}.auth h2{margin:0}.field{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}.primary,.secondary{border-radius:10px;padding:10px 14px}.primary{background:var(--a);color:white;border:0}.secondary{background:#202b43;border:1px solid var(--line);color:var(--ink)}.actions{display:flex;gap:8px}.actions>*{flex:1}.msg{font-size:12px;margin-top:12px;color:var(--muted)}.error{color:#b42318}.ok{color:#16835f}.hidden{display:none!important}.app{display:none}.layout{display:grid;grid-template-columns:180px 1fr;gap:18px}.side{height:max-content}.nav{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:9px;color:#687383}.nav.active{background:var(--soft);color:var(--a);font-weight:700}.nav{color:var(--muted)}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:15px}.welcome h2{margin:0;font-size:25px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{font-size:25px;font-weight:750;margin-top:4px}.section{margin:20px 0 9px;font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.row input{accent-color:var(--a)}.row.done span{text-decoration:line-through;color:#9aa3af}.add{display:flex;gap:7px;margin-top:10px}.add input{flex:1;min-width:0}.moods{display:flex;gap:5px;margin:12px 0}.mood{flex:1;background:#202b43;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:19px}.mood small{display:block;font-size:9px;color:var(--muted)}.mood.selected{background:var(--soft);border-color:var(--a)}.page{display:none}.page.active{display:block}.journal{width:100%;min-height:180px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#10182a;color:var(--ink);font:14px/1.6 system-ui}.field{background:#10182a;color:var(--ink);border-color:var(--line)}.field::placeholder{color:#71809b}.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:linear-gradient(145deg,#1c2946,#151d31);border:1px solid var(--line);border-radius:14px;padding:14px}.metric .stat{font-size:26px}.metric small{color:var(--muted)}.panel-title{font-weight:700;margin:0 0 12px}.chart{display:flex;align-items:end;gap:9px;height:150px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0}.bar{width:min(100%,30px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#9aa8ff,#6379e8)}.bar-label{font-size:10px;color:var(--muted)}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.cal-cell{min-height:38px;border-radius:9px;background:#10182a;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}.cal-cell.active-day{background:#174b46;border-color:#2caa8b;color:#b9ffe9}.cal-cell.today{outline:2px solid var(--a)}.xp-pill{display:inline-flex;align-items:center;gap:5px;background:#49391b;color:#ffdc83;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}.streak-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.analytics-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:680px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.analytics-two{grid-template-columns:1fr}}.foot{text-align:center;color:#9aa3af;font-size:10px;margin-top:22px}@media(max-width:680px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;padding:6px}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.welcome h2{font-size:22px}}
+
+.save-session-btn{display:block;width:100%;margin:18px 0 22px;padding:15px 18px;background:linear-gradient(135deg,#19b985,#087f68);color:#fff;border:2px solid #55e6bd;border-radius:13px;font-size:16px;font-weight:850;letter-spacing:.5px;box-shadow:0 8px 22px #0b987344}
+.save-session-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.delete-btn{margin-left:auto!important;color:#ffb4b4!important;border-color:#75404b!important;flex:0 0 auto}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.completion-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;height:100%;min-width:0}
+.completion-bars{height:100%;display:flex;align-items:end;gap:4px;width:100%;justify-content:center}
+.completion-bar{width:min(35%,18px);min-height:2px;border-radius:6px 6px 2px 2px}
+.journal-entry{padding:13px 0;border-bottom:1px solid var(--line)}
+.journal-entry:last-child{border-bottom:0}
+.journal-entry-date{font-weight:750;color:var(--ink);margin-bottom:5px}
+.journal-entry-preview{white-space:pre-wrap;color:var(--muted);font-size:13px;max-height:58px;overflow:hidden}
+.session-day-title{margin:20px 0 6px;color:var(--a);font-size:14px;font-weight:800}
+@media(max-width:680px){.save-session-btn{font-size:15px}}
 </style></head><body><div class="wrap">
 <header class="head"><div class="brand"><div class="logo">T</div><div><h1>Track My Day</h1><p>A little progress, every day.</p></div></div><span class="muted" id="cloud">Not connected</span></header>
 <section class="auth" id="auth"><h2>Welcome to Track My Day</h2><p class="muted">Sign in to sync your progress across devices.</p><label class="muted">Email</label><input class="field" id="email" type="email" autocomplete="email" placeholder="you@example.com"><label class="muted">Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div class="actions"><button class="primary" id="signin">Sign in</button><button class="secondary" id="signup">Create account</button></div><div class="msg" id="msg">Use the same account on your laptop and Android.</div></section>
-<section class="app" id="app"><div class="layout"><aside class="side"><button class="nav active" data-page="home">⌂ Overview</button><button class="nav" data-page="habitsPage">↻ Habits</button><button class="nav" data-page="journalPage">✎ Journal & Mood</button><button class="nav" data-page="studyPage">▤ Study</button><button class="nav" data-page="goalsPage">◎ Goals</button><button class="nav" id="signout">↪ Sign out</button></aside><main>
+<section class="app" id="app"><div class="layout"><aside class="side"><button class="nav active" data-page="home">⌂ Overview</button><button class="nav" data-page="habitsPage">↻ Habits</button><button class="nav" data-page="journalPage">✎ Journal & Mood</button><button class="nav" data-page="journalHistoryPage">▤ Journal History</button><button class="nav" data-page="studyPage">▤ Study</button><button class="nav" data-page="goalsPage">◎ Goals</button><button class="nav" id="signout">↪ Sign out</button></aside><main>
 <section class="page active" id="home"><div class="welcome"><div><h2 id="greet">Your study dashboard</h2><p class="muted">Build focus. Track progress. Earn rewards.</p></div><span class="muted" id="date"></span></div>
-<div class="dashboard-grid"><div class="metric"><small>⚡ Total XP</small><div class="stat" id="xpTotal">0</div><small id="xpLevel">Level 1 · Beginner</small></div><div class="metric"><small>🔥 Current streak</small><div class="stat" id="currentStreak">0 days</div><small>Keep your rhythm</small></div><div class="metric"><small>🏆 Best streak</small><div class="stat" id="bestStreak">0 days</div><small>Your personal record</small></div><div class="metric"><small>⏱ Study time</small><div class="stat" id="totalStudyHours">0h</div><small>All recorded sessions</small></div></div>
-<div class="analytics-two" style="margin-top:12px"><div class="metric"><small>Tasks completed today</small><div class="stat" id="taskstat">0/0</div></div><div class="metric"><small>Habits completed today</small><div class="stat" id="habitstat">0/0</div></div></div>
+<div class="dashboard-grid"><div class="metric"><small>⚡ Total XP</small><div class="stat" id="xpTotal">0</div><small id="xpLevel">Level 1 · Beginner</small></div><div class="metric"><small>🔥 Current streak</small><div class="stat" id="currentStreak">0 days</div><small>Keep your rhythm</small></div><div class="metric"><small>🏆 Best streak</small><div class="stat" id="bestStreak">0 days</div><small>Your personal record</small></div><div class="metric"><small>⏱ Today’s study time</small><div class="stat" id="totalStudyHours">0h</div><small>Resets daily · history is kept</small></div></div>
+<div class="analytics-two" style="margin-top:12px"><div class="metric"><small>Task completion today</small><div class="stat" id="taskstat">0%</div></div><div class="metric"><small>Habit completion today</small><div class="stat" id="habitstat">0%</div></div></div>
 <div class="section">Study activity · last 7 days</div><div class="card"><div id="studyChart" class="chart"></div><p class="muted" id="studyChartCaption">Your study time will appear here.</p></div>
-<div class="section">Task progress · last 7 days</div><div class="card"><div id="taskChart" class="chart"></div><p class="muted" id="taskChartCaption">Track tasks you set and finish.</p></div>
+<div class="section">Task & habit completion · last 7 days</div><div class="card"><div id="completionChart" class="chart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#8b9cff"></i>Tasks</span><span><i class="legend-dot" style="background:#43d9a3"></i>Habits</span></div><p class="muted" id="completionChartCaption">Daily completion percentages.</p></div>
 <div class="section">Consistency calendar</div><div class="card"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="calendarMonth"></strong><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><p class="muted">Highlighted days = you studied or completed a task.</p></div>
 <div class="section">Today's mood</div><div class="card"><div class="stat" id="moodstat">—</div><div class="moods" id="moods"></div><button class="secondary" data-go="journalPage">Open journal →</button></div>
 <div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
 <section class="page" id="habitsPage"><div class="welcome"><h2>Habits</h2></div><div class="card"><div id="habitsFull"></div><p class="muted">Daily completion syncs to your account.</p></div></section>
-<section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?"></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="primary" id="savejournal">Save journal</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section>
+<section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?"></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="primary" id="savejournal">Save journal</button><button class="secondary" id="openJournalHistory">View journal history</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section><section class="page" id="journalHistoryPage"><div class="welcome"><div><h2>Journal History</h2><p class="muted">Your saved reflections, arranged by date.</p></div><button class="secondary" id="backToJournal">Back to journal</button></div><div class="card"><div id="journalHistoryList"><p class="muted">Loading journal entries…</p></div></div></section>
 <section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
 <div class="study-tracker">
   <h3>Study Timer</h3>
@@ -47,7 +62,7 @@
   <label class="muted">Notes</label>
   <textarea class="field" id="studyNotes" placeholder="What did you study today?"></textarea>
 
-  <button class="nav active" onclick="saveStudySession()">Save Study Session</button>
+  <button class="save-session-btn" id="saveStudySessionBtn" onclick="saveStudySession()">✦ SAVE STUDY SESSION ✦</button>
 
   <h3>Study History</h3>
   <div id="studyHistory">
@@ -68,21 +83,23 @@
 </section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toISOString().slice(0,10);let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],analytics={sessions:[],allTasks:[],xp:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toLocaleDateString('en-CA');let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],editingJournal=null,analytics={sessions:[],allTasks:[],xp:[],allHabits:[],habitCompletions:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 $('#date').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',weekday:'short'});$('#journaldate').textContent=new Date().toLocaleDateString(undefined,{dateStyle:'full'});
 function message(t,c=''){ $('#msg').textContent=t;$('#msg').className='msg '+c}
 function error(e){console.error(e);$('#cloud').textContent='Sync issue';message(e.message||'Database request failed. Check the setup instructions.','error')}
-async function load(){ $('#cloud').textContent='Syncing…';let results=await Promise.all([db.from('tasks').select('*').eq('task_date',today).order('created_at'),db.from('habits').select('*').eq('active',true).order('created_at'),db.from('habit_completions').select('habit_id').eq('completed_date',today),db.from('journal_entries').select('*').eq('entry_date',today).maybeSingle(),db.from('mood_entries').select('*').gte('recorded_at',today+'T00:00:00').lt('recorded_at',new Date(Date.now()+86400000).toISOString().slice(0,10)+'T00:00:00').order('recorded_at',{ascending:false}).limit(1),db.from('goals').select('*').order('created_at',{ascending:false})]);for(let r of results)if(r.error)throw r.error;tasks=results[0].data||[];habits=results[1].data||[];done=new Set((results[2].data||[]).map(x=>x.habit_id));journal=results[3].data;mood=(results[4].data||[])[0]||null;goals=results[5].data||[];$('#journaltext').value=journal?.content||'';await loadAnalytics();render();$('#cloud').textContent='☁ Synced'}
+async function load(){ $('#cloud').textContent='Syncing…';let results=await Promise.all([db.from('tasks').select('*').eq('task_date',today).order('created_at'),db.from('habits').select('*').eq('active',true).order('created_at'),db.from('habit_completions').select('habit_id').eq('completed_date',today),db.from('journal_entries').select('*').eq('entry_date',today).maybeSingle(),db.from('mood_entries').select('*').gte('recorded_at',today+'T00:00:00').lt('recorded_at',new Date(Date.now()+86400000).toISOString().slice(0,10)+'T00:00:00').order('recorded_at',{ascending:false}).limit(1),db.from('goals').select('*').order('created_at',{ascending:false})]);for(let r of results)if(r.error)throw r.error;tasks=results[0].data||[];habits=results[1].data||[];done=new Set((results[2].data||[]).map(x=>x.habit_id));journal=results[3].data;mood=(results[4].data||[])[0]||null;goals=results[5].data||[];$('#journaltext').value=journal?.content||'';await loadAnalytics();render();renderAnalytics();$('#cloud').textContent='☁ Synced'}
 
 async function loadAnalytics(){
- const since=new Date();since.setDate(since.getDate()-90);const sinceISO=since.toISOString();
- const [sr,tr,xr]=await Promise.all([
-  db.from('study_sessions').select('id,subject,duration_minutes,duration_seconds,studied_at').order('studied_at'),
+ const since=new Date();since.setDate(since.getDate()-90);
+ const [sr,tr,xr,hr,cr]=await Promise.all([
+  db.from('study_sessions').select('id,subject,duration_minutes,duration_seconds,studied_at,notes').order('studied_at',{ascending:false}),
   db.from('tasks').select('id,title,completed,task_date,created_at').gte('task_date',since.toISOString().slice(0,10)),
-  db.from('xp_events').select('xp,source,created_at').order('created_at',{ascending:false})
+  db.from('xp_events').select('xp,source,created_at').order('created_at',{ascending:false}),
+  db.from('habits').select('id,created_at,active'),
+  db.from('habit_completions').select('habit_id,completed_date').gte('completed_date',since.toISOString().slice(0,10))
  ]);
- if(sr.error)throw sr.error;if(tr.error)throw tr.error;if(xr.error)throw xr.error;
- analytics={sessions:sr.data||[],allTasks:tr.data||[],xp:xr.data||[]};
+ if(sr.error)throw sr.error;if(tr.error)throw tr.error;if(xr.error)throw xr.error;if(hr.error)throw hr.error;if(cr.error)throw cr.error;
+ analytics={sessions:sr.data||[],allTasks:tr.data||[],xp:xr.data||[],allHabits:hr.data||[],habitCompletions:cr.data||[]};
 }
 function dayKey(d){return new Date(d).toLocaleDateString('en-CA')}
 function getStreaks(){
@@ -95,23 +112,36 @@ function getStreaks(){
  return {current,best};
 }
 function renderAnalytics(){
- const totalSeconds=analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);$('#totalStudyHours').textContent=(totalSeconds/3600).toFixed(1)+'h';
+ const todayKey=dayKey(new Date());
+ const todaySeconds=analytics.sessions.filter(x=>dayKey(x.studied_at)===todayKey).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);
+ $('#totalStudyHours').textContent=(todaySeconds/3600).toFixed(1)+'h';
  const xp=analytics.xp.reduce((a,x)=>a+Number(x.xp||0),0);$('#xpTotal').textContent=xp;const level=Math.floor(xp/100)+1;$('#xpLevel').textContent=`Level ${level} · ${['Beginner','Focused','Consistent','Dedicated','Scholar'][Math.min(level-1,4)]}`;
  const st=getStreaks();$('#currentStreak').textContent=st.current+' days';$('#bestStreak').textContent=st.best+' days';
+ const todayTasks=analytics.allTasks.filter(x=>x.task_date===todayKey);
+ const todayHabits=analytics.allHabits.filter(x=>x.active!==false&&dayKey(x.created_at)<=todayKey);
+ const todayDone=new Set(analytics.habitCompletions.filter(x=>x.completed_date===todayKey).map(x=>x.habit_id));
+ $('#taskstat').textContent=(todayTasks.length?Math.round(todayTasks.filter(x=>x.completed).length/todayTasks.length*100):0)+'%';
+ $('#habitstat').textContent=(todayHabits.length?Math.round(todayHabits.filter(x=>todayDone.has(x.id)).length/todayHabits.length*100):0)+'%';
  const dates=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dates.push(d)}
  const hours=dates.map(d=>analytics.sessions.filter(x=>dayKey(x.studied_at)===dayKey(d)).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/3600);
- drawBars('#studyChart',dates.map((d,i)=>({label:d.toLocaleDateString(undefined,{weekday:'short'}),value:hours[i],display:hours[i].toFixed(1)+'h'})));$('#studyChartCaption').textContent=`${hours.reduce((a,b)=>a+b,0).toFixed(1)} study hours in the last 7 days.`;
- const taskCounts=dates.map(d=>{const k=dayKey(d),items=analytics.allTasks.filter(x=>x.task_date===k);return {set:items.length,done:items.filter(x=>x.completed).length}});
- drawTaskBars(taskCounts,dates);$('#taskChartCaption').textContent=`${taskCounts.reduce((a,x)=>a+x.set,0)} tasks set · ${taskCounts.reduce((a,x)=>a+x.done,0)} completed in the last 7 days.`;
+ drawBars('#studyChart',dates.map((d,i)=>({label:d.toLocaleDateString(undefined,{weekday:'short'}),value:hours[i],display:hours[i].toFixed(1)+'h'})));
+ $('#studyChartCaption').textContent=`${hours.reduce((a,b)=>a+b,0).toFixed(1)} study hours in the last 7 days.`;
+ const pct=dates.map(d=>{const k=dayKey(d),ts=analytics.allTasks.filter(x=>x.task_date===k),hs=analytics.allHabits.filter(x=>x.active!==false&&dayKey(x.created_at)<=k),hd=new Set(analytics.habitCompletions.filter(x=>x.completed_date===k).map(x=>x.habit_id));return {task:ts.length?ts.filter(x=>x.completed).length/ts.length*100:0,habit:hs.length?hs.filter(x=>hd.has(x.id)).length/hs.length*100:0}});
+ drawCompletionBars(pct,dates);$('#completionChartCaption').textContent='Each pair shows the percentage of tasks and habits completed that day.';
  renderCalendar();
 }
+function drawCompletionBars(items,dates){
+ const el=$('#completionChart');if(!el)return;el.innerHTML='';
+ items.forEach((x,i)=>{const day=document.createElement('div');day.className='completion-day';const bars=document.createElement('div');bars.className='completion-bars';
+ [['Tasks',x.task,'#8b9cff'],['Habits',x.habit,'#43d9a3']].forEach(([name,val,color])=>{const bar=document.createElement('div');bar.className='completion-bar';bar.style.height=Math.max(val>0?3:0,val)+'%';bar.style.background=color;bar.title=`${name}: ${Math.round(val)}%`;bars.append(bar)});
+ const label=document.createElement('span');label.className='bar-label';label.textContent=dates[i].toLocaleDateString(undefined,{weekday:'short'});day.append(bars,label);el.append(day)});
+}
 function drawBars(selector,items){const el=$(selector);if(!el)return;el.innerHTML='';const max=Math.max(0.25,...items.map(x=>x.value));items.forEach(x=>{const w=document.createElement('div');w.className='bar-wrap';const b=document.createElement('div');b.className='bar';b.style.height=(x.value/max*100)+'%';b.title=x.display;const l=document.createElement('span');l.className='bar-label';l.textContent=x.label;w.append(b,l);el.append(w)})}
-function drawTaskBars(items,dates){const el=$('#taskChart');el.innerHTML='';const max=Math.max(1,...items.map(x=>x.set));items.forEach((x,i)=>{const w=document.createElement('div');w.className='bar-wrap';const b=document.createElement('div');b.className='bar';b.style.height=(x.set/max*100)+'%';b.style.background='linear-gradient(180deg,#43d9a3,#208b78)';b.title=`${x.done}/${x.set} completed`;const l=document.createElement('span');l.className='bar-label';l.textContent=dates[i].toLocaleDateString(undefined,{weekday:'short'});w.append(b,l);el.append(w)})}
 function renderCalendar(){const el=$('#calendar');if(!el)return;el.innerHTML='';const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$('#calendarMonth').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});['M','T','W','T','F','S','S'].forEach(x=>{const c=document.createElement('div');c.className='cal-cell';c.textContent=x;c.style.fontWeight='700';c.style.background='transparent';el.append(c)});const first=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<first;i++){const c=document.createElement('div');c.className='cal-cell';c.style.visibility='hidden';el.append(c)}const active=new Set(analytics.sessions.map(x=>dayKey(x.studied_at)));analytics.allTasks.filter(x=>x.completed).forEach(x=>active.add(x.task_date));const count=new Date(y,m+1,0).getDate();for(let n=1;n<=count;n++){const d=new Date(y,m,n),k=dayKey(d),c=document.createElement('div');c.className='cal-cell'+(active.has(k)?' active-day':'')+(k===dayKey(new Date())?' today':'');c.textContent=n;c.title=active.has(k)?'Progress recorded':'No activity recorded';el.append(c)}}
 $('#prevMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
 async function awardXP(source,id){const {error:e}=await db.rpc('award_activity_xp',{p_source:source,p_source_id:id});if(e)console.warn('XP award:',e.message);}
 
-function renderList(target,items,kind){let el=$(target);el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('label');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);if(kind==='task'&&cb.checked)await awardXP('task',item.id);await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;row.append(cb,span);if(kind==='task'){let del=document.createElement('button');del.className='secondary';del.textContent='×';del.style.marginLeft='auto';del.onclick=async()=>{let r=await db.from('tasks').delete().eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del)}el.append(row)})}
+function renderList(target,items,kind){let el=$(target);el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('div');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);if(kind==='task'&&cb.checked)await awardXP('task',item.id);await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;span.style.flex='1';row.append(cb,span);let del=document.createElement('button');del.className='secondary delete-btn';del.textContent='×';del.title=kind==='task'?'Delete task':'Archive habit';del.onclick=async()=>{if(!confirm(kind==='task'?'Delete this task?':'Remove this habit from your active list? Past completion records will be preserved.'))return;let r=kind==='task'?await db.from('tasks').delete().eq('id',item.id):await db.from('habits').update({active:false}).eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del);el.append(row)})}
 function render(){
   renderList('#tasks',tasks,'task');renderList('#habits',habits,'habit');renderList('#habitsFull',habits,'habit');
   renderGoals();
@@ -148,8 +178,20 @@ async function addHabit(){let name=$('#habitname').value.trim();if(!name)return;
 async function setMood(v){let r=await db.from('mood_entries').insert({mood:v});if(r.error)return error(r.error);await load()}
 const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔'],['Stressed','😣']];['#moods','#moods2'].forEach(s=>{moodOptions.forEach(([v,emoji])=>{let b=document.createElement('button');b.className='mood';b.dataset.mood=v;b.innerHTML=emoji+'<small>'+v+'</small>';b.onclick=()=>setMood(v);$(s).append(b)})});
 $('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#addGoal').onclick=addGoal;$('#goalTitle').onkeydown=e=>{if(e.key==='Enter')addGoal()};$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
-$('#savejournal').onclick=async()=>{let content=$('#journaltext').value;let r=journal?await db.from('journal_entries').update({content}).eq('id',journal.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';await load()};
-function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+
+async function loadJournalHistory(){
+ const el=$('#journalHistoryList');if(!el)return;el.innerHTML='<p class="muted">Loading…</p>';
+ const {data,error:e}=await db.from('journal_entries').select('*').order('entry_date',{ascending:false});
+ if(e){el.textContent='Could not load journal history: '+e.message;return}
+ if(!data||!data.length){el.innerHTML='<p class="muted">No saved journal entries yet.</p>';return}
+ el.innerHTML='';
+ data.forEach(entry=>{const card=document.createElement('div');card.className='journal-entry';const date=document.createElement('div');date.className='journal-entry-date';date.textContent=new Date(entry.entry_date+'T12:00:00').toLocaleDateString(undefined,{dateStyle:'full'});const preview=document.createElement('div');preview.className='journal-entry-preview';preview.textContent=entry.content||'(Empty entry)';const open=document.createElement('button');open.className='secondary';open.textContent='Open / Edit';open.onclick=()=>{editingJournal=entry;$('#journaltext').value=entry.content||'';$('#journaldate').textContent='Editing entry · '+date.textContent;$('#journalstatus').textContent='Editing a saved entry. Press Save journal to update it.';showPage('journalPage')};card.append(date,preview,open);el.append(card)});
+}
+$('#openJournalHistory').onclick=()=>{showPage('journalHistoryPage');loadJournalHistory()};
+$('#backToJournal').onclick=()=>showPage('journalPage');
+
+$('#savejournal').onclick=async()=>{let content=$('#journaltext').value;let target=editingJournal||journal;let r=target?await db.from('journal_entries').update({content}).eq('id',target.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';editingJournal=null;await load();await loadJournalHistory()};
+function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='journalHistoryPage')loadJournalHistory()}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try {
   await load();
   await loadStudyHistory();
@@ -279,62 +321,14 @@ function resetStudyTimer() {
   $('#timerStatus').textContent = 'Session saved successfully!';
 }
 // DISPLAY SAVED STUDY HISTORY
-async function loadStudyHistory() {
-  const { data, error: historyError } = await db
-    .from('study_sessions')
-    .select('id, subject, duration_minutes, duration_seconds, notes, studied_at')
-    .order('studied_at', { ascending: false })
-    .limit(30);
-
-  if (historyError) {
-    error(historyError);
-    return;
-  }
-
-  const history = $('#studyHistory');
-  history.innerHTML = '';
-
-  if (!data || data.length === 0) {
-    history.innerHTML =
-      '<p class="muted">No study sessions yet. Start your first one!</p>';
-    return;
-  }
-
-  data.forEach(session => {
-    const card = document.createElement('div');
-    card.className = 'row';
-
-    const details = document.createElement('div');
-    details.style.flex = '1';
-
-    const title = document.createElement('strong');
-    title.textContent = session.subject;
-
-    const duration = document.createElement('p');
-    duration.className = 'muted';
-    const totalSeconds = session.duration_seconds ??
-  (session.duration_minutes * 60);
-
-const hh = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-const mm = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-const ss = String(totalSeconds % 60).padStart(2, '0');
-
-duration.textContent =
-  `${hh}:${mm}:${ss} · ` +
-  new Date(session.studied_at).toLocaleString();
-
-    details.append(title, duration);
-
-    if (session.notes) {
-      const note = document.createElement('p');
-      note.className = 'muted';
-      note.textContent = session.notes;
-      details.append(note);
-    }
-
-    card.append(details);
-    history.append(card);
-  });
+async function loadStudyHistory(){
+ const {data,error:historyError}=await db.from('study_sessions').select('id,subject,duration_minutes,duration_seconds,notes,studied_at').order('studied_at',{ascending:false}).limit(100);
+ if(historyError){error(historyError);return}
+ const history=$('#studyHistory');history.innerHTML='';
+ if(!data||!data.length){history.innerHTML='<p class="muted">No study sessions yet. Start your first one!</p>';return}
+ const groups=new Map();data.forEach(s=>{const k=dayKey(s.studied_at);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)});
+ groups.forEach((sessions,k)=>{const h=document.createElement('div');h.className='session-day-title';h.textContent=k===dayKey(new Date())?'Today':k===dayKey(new Date(Date.now()-86400000))?'Yesterday':new Date(k+'T12:00:00').toLocaleDateString(undefined,{dateStyle:'full'});history.append(h);
+ sessions.forEach(s=>{const row=document.createElement('div');row.className='row';const details=document.createElement('div');details.style.flex='1';const title=document.createElement('strong');title.textContent=s.subject||'Study session';const secs=s.duration_seconds??((s.duration_minutes||0)*60);const time=document.createElement('p');time.className='muted';time.textContent=`${String(Math.floor(secs/3600)).padStart(2,'0')}:${String(Math.floor(secs%3600/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')} · ${new Date(s.studied_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;details.append(title,time);if(s.notes){const note=document.createElement('p');note.className='muted';note.textContent=s.notes;details.append(note)}row.append(details);history.append(row)});
+ });
 }
-
 </script></body></html>
