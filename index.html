@@ -193,7 +193,7 @@ async function addGoal(){
 async function addTask(){let title=$('#tasktitle').value.trim();if(!title)return;let r=await db.from('tasks').insert({title,task_date:today});if(r.error)return error(r.error);$('#tasktitle').value='';await load()}
 async function addHabit(){let name=$('#habitname').value.trim();if(!name)return;let r=await db.from('habits').insert({name});if(r.error)return error(r.error);$('#habitname').value='';await load()}
 async function setMood(v){let r=await db.from('mood_entries').insert({mood:v});if(r.error)return error(r.error);await load()}
-const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔'],['Stressed','😣']];['#moods','#moods2'].forEach(s=>{moodOptions.forEach(([v,emoji])=>{let b=document.createElement('button');b.className='mood';b.dataset.mood=v;b.innerHTML=emoji+'<small>'+v+'</small>';b.onclick=()=>setMood(v);$(s).append(b)})});
+const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔'],['Stressed','😣']];['#moods','#moods2'].forEach(s=>{moodOptions.forEach(([v,emoji])=>{let b=document.createElement('button');b.className='mood';b.dataset.mood=v;b.innerHTML=emoji+'<small>'+v+'</small>';b.onclick=()=>setMood(v);const target=$(s);if(target)target.append(b)})});
 $('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#addGoal').onclick=addGoal;$('#goalTitle').onkeydown=e=>{if(e.key==='Enter')addGoal()};$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
 
 let journalEntriesCache=[],journalMoodsCache=[],journalCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
