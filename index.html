@@ -115,9 +115,11 @@ async function loadAnalytics(){
 function dayKey(d){return new Date(d).toLocaleDateString('en-CA')}
 function getQualifiedDays(){
  const totals=new Map();analytics.sessions.forEach(x=>{const k=dayKey(x.studied_at);totals.set(k,(totals.get(k)||0)+(x.duration_seconds??(x.duration_minutes||0)*60))});
- const active=new Set([...totals].filter(([,secs])=>secs>=1800).map(([k])=>k));
- analytics.allTasks.filter(x=>x.completed).forEach(x=>active.add(x.task_date));
- return active;
+ const qualified=new Set([...totals].filter(([,secs])=>secs>=1800).map(([k])=>k));
+ const taskDays=new Set(analytics.allTasks.filter(x=>x.completed).map(x=>x.task_date));
+ const habitDays=new Set(analytics.habitCompletions.map(x=>x.completed_date));
+ taskDays.forEach(k=>{if(habitDays.has(k))qualified.add(k)});
+ return qualified;
 }
 function getStreaks(){
  const active=getQualifiedDays(), todayKey=dayKey(new Date());let current=0,cursor=new Date();
@@ -127,8 +129,9 @@ function getStreaks(){
  for(const d of days){const dt=new Date(d+'T12:00:00');if(prev){const diff=Math.round((dt-prev)/86400000);run=diff===1?run+1:1}else run=1;best=Math.max(best,run);prev=dt}
  return {current,best};
 }
-const RANKS=[{name:'Beginner',icon:'🌱',min:1,max:4},{name:'Focused',icon:'🎯',min:5,max:9},{name:'Consistent',icon:'🔥',min:10,max:19},{name:'Dedicated',icon:'⚡',min:20,max:34},{name:'Scholar',icon:'🎓',min:35,max:49},{name:'Master',icon:'👑',min:50,max:Infinity}];
-function xpAtLevel(level){return 50*(level-1)*level;}
+const RANKS=[{name:'Beginner',icon:'🌱',min:1,max:4,xpPerLevel:100,penalty:5},{name:'Focused',icon:'🎯',min:5,max:9,xpPerLevel:150,penalty:10},{name:'Consistent',icon:'🔥',min:10,max:19,xpPerLevel:200,penalty:15},{name:'Dedicated',icon:'⚡',min:20,max:34,xpPerLevel:250,penalty:20},{name:'Scholar',icon:'🎓',min:35,max:49,xpPerLevel:300,penalty:25},{name:'Master',icon:'👑',min:50,max:Infinity,xpPerLevel:350,penalty:30}];
+function xpRequiredForLevel(level){return (RANKS.find(r=>level>=r.min&&level<=r.max)||RANKS[0]).xpPerLevel;}
+function xpAtLevel(level){let total=0;for(let current=1;current<level;current++)total+=xpRequiredForLevel(current);return total;}
 function levelFromXP(xp){let level=1;while(xp>=xpAtLevel(level+1))level++;return level;}
 function rankForLevel(level){return RANKS.find(r=>level>=r.min&&level<=r.max)||RANKS[0];}
 function updateLevelUI(xp){
@@ -144,9 +147,10 @@ function updateLevelUI(xp){
  const fill=$('#levelFill');if(fill)fill.style.width=percent+'%';
  setText('#levelProgressText',`${within.toLocaleString()} / ${needed.toLocaleString()} XP`);
  setText('#levelPercent',Math.floor(percent)+'%');
- const map=$('#rankMap');if(map){map.innerHTML='';RANKS.forEach(r=>{const unlocked=level>=r.min,current=level>=r.min&&level<=r.max,card=document.createElement('div');card.className='rank-item '+(current?'current':unlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='rank-icon';icon.textContent=r.icon;const name=document.createElement('div');name.className='rank-name';name.textContent=r.name;const meta=document.createElement('div');meta.className='rank-meta';const xpStart=xpAtLevel(r.min),xpEnd=r.max===Infinity?null:xpAtLevel(r.max+1)-1;meta.textContent=`Levels ${r.min}–${r.max===Infinity?'∞':r.max} · ${xpStart.toLocaleString()}–${xpEnd===null?'∞':xpEnd.toLocaleString()} XP`;const status=document.createElement('div');status.className='rank-status';status.textContent=current?'★ CURRENT RANK':unlocked?'UNLOCKED':'🔒 LOCKED';card.append(icon,name,meta,status);map.append(card)})}
+ const map=$('#rankMap');if(map){map.innerHTML='';RANKS.forEach(r=>{const unlocked=level>=r.min,current=level>=r.min&&level<=r.max,card=document.createElement('div');card.className='rank-item '+(current?'current':unlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='rank-icon';icon.textContent=r.icon;const name=document.createElement('div');name.className='rank-name';name.textContent=r.name;const meta=document.createElement('div');meta.className='rank-meta';const xpStart=xpAtLevel(r.min),xpEnd=r.max===Infinity?null:xpAtLevel(r.max+1)-1;meta.textContent=`Levels ${r.min}–${r.max===Infinity?'∞':r.max} · ${r.xpPerLevel} XP per level · starts at ${xpStart.toLocaleString()} XP`;const status=document.createElement('div');status.className='rank-status';status.textContent=current?'★ CURRENT RANK':unlocked?'UNLOCKED':'🔒 LOCKED';card.append(icon,name,meta,status);map.append(card)})}
 }
-let xpToastTimer=null;function showXPToast(amount,reason){const el=$('#xpToast');if(!el)return;const positive=Number(amount)>0,negative=Number(amount)<0;el.className='xp-toast show '+(positive?'positive':negative?'negative':'');const headline=positive?'XP increased!':negative?'XP decreased':'Study session saved';el.innerHTML=`<div>${Number(amount)!==0?`<span class="toast-amount">${positive?'+':''}${amount} XP</span>`:''}<strong>${headline}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=reason||'';clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
+let xpToastTimer=null,xpToastQueue=[];function showXPToast(amount,reason){xpToastQueue.push({amount:Number(amount)||0,reason:reason||''});if(!xpToastTimer)displayNextXPToast();}
+function displayNextXPToast(){const el=$('#xpToast');if(!el){xpToastQueue=[];xpToastTimer=null;return}const item=xpToastQueue.shift();if(!item){el.classList.remove('show');xpToastTimer=null;return}const amount=item.amount,positive=amount>0,negative=amount<0;el.className='xp-toast show '+(positive?'positive':negative?'negative':'');const headline=positive?'XP increased!':negative?'XP decreased':'Study session saved';el.innerHTML=`<div>${amount!==0?`<span class="toast-amount">${positive?'+':''}${amount} XP</span>`:''}<strong>${headline}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=item.reason;clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>{el.classList.remove('show');xpToastTimer=setTimeout(displayNextXPToast,300)},3600)}
 function renderAnalytics(){
  const todayKey=dayKey(new Date());
  const todaySeconds=analytics.sessions.filter(x=>dayKey(x.studied_at)===todayKey).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);
@@ -176,6 +180,19 @@ function drawBars(selector,items){const el=$(selector);if(!el)return;el.innerHTM
 function renderCalendar(){const el=$('#calendar');if(!el)return;el.innerHTML='';const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$('#calendarMonth').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});['M','T','W','T','F','S','S'].forEach(x=>{const c=document.createElement('div');c.className='cal-cell';c.textContent=x;c.style.fontWeight='700';c.style.background='transparent';el.append(c)});const first=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<first;i++){const c=document.createElement('div');c.className='cal-cell';c.style.visibility='hidden';el.append(c)}const active=getQualifiedDays();const count=new Date(y,m+1,0).getDate();for(let n=1;n<=count;n++){const d=new Date(y,m,n),k=dayKey(d),c=document.createElement('div');c.className='cal-cell'+(active.has(k)?' active-day':'')+(k===dayKey(new Date())?' today':'');c.textContent=n;c.title=active.has(k)?'Progress recorded':'No activity recorded';el.append(c)}}
 $('#prevMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
 async function awardXP(source,id){const {data,error:e}=await db.rpc('award_activity_xp',{p_source:source,p_source_id:id});if(e){error(e);return null}return Number(data)||0;}
+async function processPendingDailyXP(){
+ const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+ const localToday=new Date();localToday.setHours(0,0,0,0);
+ const pending=[];
+ for(let days=7;days>=1;days--){const d=new Date(localToday);d.setDate(d.getDate()-days);pending.push(dayKey(d));}
+ for(const activityDate of pending){
+  const {data,error:e}=await db.rpc('process_daily_xp',{p_date:activityDate,p_timezone:timezone});
+  if(e){error(e);return}
+  const result=Array.isArray(data)?data[0]:data;
+  const delta=Number(result?.xp_delta||0);
+  if(delta!==0)showXPToast(delta,result?.reason||'Daily XP update');
+ }
+}
 
 function renderList(target,items,kind){let el=$(target);if(!el)return;el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('div');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);if(kind==='task'){const awarded=await awardXP('task',item.id);if(awarded!==null)showXPToast(cb.checked?awarded:-10,cb.checked?'Task completed':'Task unchecked')}await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;span.style.flex='1';row.append(cb,span);let del=document.createElement('button');del.className='secondary delete-btn';del.textContent='×';del.title=kind==='task'?'Delete task':'Archive habit';del.onclick=async()=>{if(!confirm(kind==='task'?'Delete this task?':'Remove this habit from your active list? Past completion records will be preserved.'))return;let r=kind==='task'?await db.from('tasks').delete().eq('id',item.id):await db.from('habits').update({active:false}).eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del);el.append(row)})}
 function render(){
@@ -225,6 +242,8 @@ function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===
 async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try {
   await load();
   await loadStudyHistory();
+  await loadAnalytics();
+  await processPendingDailyXP();
   await loadAnalytics();renderAnalytics();
 } catch(e) {
   error(e);
@@ -349,7 +368,7 @@ function resetStudyTimer() {
   await loadStudyHistory();
   await loadAnalytics();renderAnalytics();
   const newStudyXP=Math.floor(analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/300);
-  const earnedStudyXP=newStudyXP-previousStudyXP;showXPToast(earnedStudyXP>0?earnedStudyXP:0,earnedStudyXP>0?'Study time added':'Your study time has been saved. No new 5-minute XP threshold yet.');
+  const earnedStudyXP=newStudyXP-previousStudyXP;showXPToast(earnedStudyXP>0?earnedStudyXP:0,earnedStudyXP>0?'Study session saved · cumulative 5-minute milestone reached':'Study session saved · no new 5-minute XP milestone yet.');
 
   $('#timerStatus').textContent = 'Session saved successfully!';
 }
