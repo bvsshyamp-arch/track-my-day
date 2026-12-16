@@ -24,7 +24,7 @@
 </style></head><body><div class="wrap">
 <header class="head"><div class="brand"><div class="logo">T</div><div><h1>Track My Day</h1><p>A little progress, every day.</p></div></div><span class="muted" id="cloud">Not connected</span></header>
 <section class="auth" id="auth"><h2>Welcome to Track My Day</h2><p class="muted">Sign in to sync your progress across devices.</p><label class="muted">Email</label><input class="field" id="email" type="email" autocomplete="email" placeholder="you@example.com"><label class="muted">Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div class="actions"><button class="primary" id="signin">Sign in</button><button class="secondary" id="signup">Create account</button></div><div class="msg" id="msg">Use the same account on your laptop and Android.</div></section>
-<section class="app" id="app"><div class="layout"><aside class="side"><button class="nav active" data-page="home">⌂ Overview</button><button class="nav" data-page="journalPage">✎ Journal & Mood</button><button class="nav" data-page="journalHistoryPage">▤ Journal History</button><button class="nav" data-page="studyPage">▤ Study</button><button class="nav" data-page="goalsPage">◎ Goals</button><button class="nav" id="signout">↪ Sign out</button></aside><main>
+<section class="app" id="app"><div class="layout"><aside class="side"><button class="nav active" data-page="home">⌂ Overview</button><button class="nav" data-page="tasksHabitsPage">☑ Tasks & Habits</button><button class="nav" data-page="journalPage">✎ Journal & Mood</button><button class="nav" data-page="journalHistoryPage">▤ Journal History</button><button class="nav" data-page="studyPage">▤ Study</button><button class="nav" data-page="goalsPage">◎ Goals</button><button class="nav" id="signout">↪ Sign out</button></aside><main>
 <section class="page active" id="home"><div class="welcome"><div><h2 id="greet">Your study dashboard</h2><p class="muted">Build focus. Track progress. Earn rewards.</p></div><span class="muted" id="date"></span></div>
 <div class="dashboard-grid"><div class="metric"><small>⚡ Total XP</small><div class="stat" id="xpTotal">0</div><small id="xpLevel">Level 1 · Beginner</small></div><div class="metric"><small>🔥 Current streak</small><div class="stat" id="currentStreak">0 days</div><small>Keep your rhythm</small></div><div class="metric"><small>🏆 Best streak</small><div class="stat" id="bestStreak">0 days</div><small>Your personal record</small></div><div class="metric"><small>⏱ Today’s study time</small><div class="stat" id="totalStudyHours">0h</div><small>Resets daily · history is kept</small></div></div>
 <div class="card level-card" id="levelCard" style="margin-top:12px">
@@ -33,14 +33,13 @@
   <div class="level-track"><div class="level-fill" id="levelFill"></div></div>
   <div class="level-numbers"><strong id="levelProgressText">0 / 100 XP</strong><span id="levelPercent">0%</span></div>
 </div>
-<div class="section">Rank progression map</div><div class="card rank-map" id="rankMap"></div>
-<div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div>
 <div class="analytics-two" style="margin-top:12px"><div class="metric"><small>Task completion today</small><div class="stat" id="taskstat">0%</div></div><div class="metric"><small>Habit completion today</small><div class="stat" id="habitstat">0%</div></div></div>
+
 <div class="section">Study activity · last 7 days</div><div class="card"><div id="studyChart" class="chart"></div><p class="muted" id="studyChartCaption">Your study time will appear here.</p></div>
 <div class="section">Task & habit completion · last 7 days</div><div class="card"><div id="completionChart" class="chart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#8b9cff"></i>Tasks</span><span><i class="legend-dot" style="background:#43d9a3"></i>Habits</span></div><p class="muted" id="completionChartCaption">Daily completion percentages.</p></div>
 <div class="section">Consistency calendar</div><div class="card"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="calendarMonth"></strong><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><p class="muted">Highlighted days = at least 30 minutes of study or one completed task.</p></div>
-<div class="section">Today's mood</div><div class="card"><div class="stat" id="moodstat">—</div><div class="moods" id="moods"></div><button class="secondary" data-go="journalPage">Open journal →</button></div>
-<div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
+<div class="section">Rank progression map</div><div class="card rank-map" id="rankMap"></div>
+</section><section class="page" id="tasksHabitsPage"><div class="welcome"><div><h2>Tasks & Habits</h2><p class="muted">Manage your daily tasks and build consistent habits.</p></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
 <section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?" readonly></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="secondary" id="editjournal">Edit</button><button class="primary" id="savejournal" disabled>Save journal</button><button class="secondary" id="openJournalHistory">View journal history</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section><section class="page" id="journalHistoryPage"><div class="welcome"><div><h2>Journal History</h2><p class="muted">Your saved reflections, arranged by date.</p></div><button class="secondary" id="backToJournal">Back to journal</button></div><div class="card"><div class="calendar-head"><button class="secondary" id="journalPrevMonth">‹</button><strong id="journalCalendarMonth"></strong><button class="secondary" id="journalNextMonth">›</button></div><div class="calendar" id="journalCalendar"></div><p class="muted">Tap a date with a mood marker to open that day’s journal as a .txt file.</p></div></section>
 <section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
 <div class="study-tracker">
@@ -92,7 +91,7 @@
   </div>
   <div class="section">My goals</div>
   <div class="card"><div id="goalsList"><p class="muted">Loading your goals...</p></div></div>
-</section></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+</section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toLocaleDateString('en-CA');let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],editingJournal=null,analytics={sessions:[],allTasks:[],xp:[],allHabits:[],habitCompletions:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -138,7 +137,7 @@ function updateLevelUI(xp){
  $('#previousLevelLabel').textContent=level===1?'Start':`Level ${level-1}`;$('#currentLevelLabel').textContent=`Level ${level}`;$('#nextLevelLabel').textContent=`Level ${level+1}`;$('#levelFill').style.width=percent+'%';$('#levelProgressText').textContent=`${within.toLocaleString()} / ${needed.toLocaleString()} XP`;$('#levelPercent').textContent=Math.floor(percent)+'%';
  const map=$('#rankMap');if(map){map.innerHTML='';RANKS.forEach(r=>{const unlocked=level>=r.min,current=level>=r.min&&level<=r.max,card=document.createElement('div');card.className='rank-item '+(current?'current':unlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='rank-icon';icon.textContent=r.icon;const name=document.createElement('div');name.className='rank-name';name.textContent=r.name;const meta=document.createElement('div');meta.className='rank-meta';const xpStart=xpAtLevel(r.min),xpEnd=r.max===Infinity?null:xpAtLevel(r.max+1)-1;meta.textContent=`Levels ${r.min}–${r.max===Infinity?'∞':r.max} · ${xpStart.toLocaleString()}–${xpEnd===null?'∞':xpEnd.toLocaleString()} XP`;const status=document.createElement('div');status.className='rank-status';status.textContent=current?'★ CURRENT RANK':unlocked?'UNLOCKED':'🔒 LOCKED';card.append(icon,name,meta,status);map.append(card)})}
 }
-let xpToastTimer=null;function showXPToast(amount,reason){const el=$('#xpToast');if(!el||!amount)return;const positive=amount>0;el.className='xp-toast show '+(positive?'positive':'negative');el.innerHTML=`<div><span class="toast-amount">${positive?'+':''}${amount} XP</span><strong>${positive?'XP increased!':'XP decreased'}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=reason;clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>el.classList.remove('show'),3200)}
+let xpToastTimer=null;function showXPToast(amount,reason){const el=$('#xpToast');if(!el)return;const positive=Number(amount)>0,negative=Number(amount)<0;el.className='xp-toast show '+(positive?'positive':negative?'negative':'');const headline=positive?'XP increased!':negative?'XP decreased':'Study session saved';el.innerHTML=`<div>${Number(amount)!==0?`<span class="toast-amount">${positive?'+':''}${amount} XP</span>`:''}<strong>${headline}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=reason||'';clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 function renderAnalytics(){
  const todayKey=dayKey(new Date());
  const todaySeconds=analytics.sessions.filter(x=>dayKey(x.studied_at)===todayKey).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);
@@ -173,8 +172,6 @@ function renderList(target,items,kind){let el=$(target);if(!el)return;el.innerHT
 function render(){
   renderList('#tasks',tasks,'task');renderList('#habits',habits,'habit');
   renderGoals();
-  $('#taskstat').textContent=tasks.filter(x=>x.completed).length+'/'+tasks.length;
-  $('#habitstat').textContent=done.size+'/'+habits.length;
   let m=mood?.mood||'';
   $('#moodstat').textContent=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[m]||'—';
   $$('.mood').forEach(b=>b.classList.toggle('selected',b.dataset.mood===m))
@@ -340,7 +337,7 @@ function resetStudyTimer() {
   await loadStudyHistory();
   await loadAnalytics();renderAnalytics();
   const newStudyXP=Math.floor(analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/300);
-  const earnedStudyXP=newStudyXP-previousStudyXP;if(earnedStudyXP>0)showXPToast(earnedStudyXP,'Study time added');
+  const earnedStudyXP=newStudyXP-previousStudyXP;showXPToast(earnedStudyXP>0?earnedStudyXP:0,earnedStudyXP>0?'Study time added':'Your study time has been saved. No new 5-minute XP threshold yet.');
 
   $('#timerStatus').textContent = 'Session saved successfully!';
 }
