@@ -132,9 +132,18 @@ function xpAtLevel(level){return 50*(level-1)*level;}
 function levelFromXP(xp){let level=1;while(xp>=xpAtLevel(level+1))level++;return level;}
 function rankForLevel(level){return RANKS.find(r=>level>=r.min&&level<=r.max)||RANKS[0];}
 function updateLevelUI(xp){
- const level=levelFromXP(xp),start=xpAtLevel(level),next=xpAtLevel(level+1),within=Math.max(0,xp-start),needed=next-start,percent=Math.min(100,within/needed*100),rank=rankForLevel(level),prevRank=rankForLevel(Math.max(1,level-1));
- $('#xpLevel').textContent=`Level ${level} · ${rank.name}`;$('#levelRank').textContent=`${rank.icon} ${rank.name} · Level ${level}`;$('#levelTotalXP').textContent=`${xp.toLocaleString()} XP`;$('#levelRemaining').textContent=`${Math.max(0,next-xp).toLocaleString()} XP to next level`;
- $('#previousLevelLabel').textContent=level===1?'Start':`Level ${level-1}`;$('#currentLevelLabel').textContent=`Level ${level}`;$('#nextLevelLabel').textContent=`Level ${level+1}`;$('#levelFill').style.width=percent+'%';$('#levelProgressText').textContent=`${within.toLocaleString()} / ${needed.toLocaleString()} XP`;$('#levelPercent').textContent=Math.floor(percent)+'%';
+ const level=levelFromXP(xp),start=xpAtLevel(level),next=xpAtLevel(level+1),within=Math.max(0,xp-start),needed=next-start,percent=Math.min(100,within/needed*100),rank=rankForLevel(level);
+ const setText=(selector,value)=>{const element=$(selector);if(element)element.textContent=value};
+ setText('#xpLevel',`Level ${level} · ${rank.name}`);
+ setText('#levelRank',`${rank.icon} ${rank.name} · Level ${level}`);
+ setText('#levelTotalXP',`${xp.toLocaleString()} XP`);
+ setText('#levelRemaining',`${Math.max(0,next-xp).toLocaleString()} XP to next level`);
+ setText('#previousLevelLabel',level===1?'Start':`Level ${level-1}`);
+ setText('#currentLevelLabel',`Level ${level}`);
+ setText('#nextLevelLabel',`Level ${level+1}`);
+ const fill=$('#levelFill');if(fill)fill.style.width=percent+'%';
+ setText('#levelProgressText',`${within.toLocaleString()} / ${needed.toLocaleString()} XP`);
+ setText('#levelPercent',Math.floor(percent)+'%');
  const map=$('#rankMap');if(map){map.innerHTML='';RANKS.forEach(r=>{const unlocked=level>=r.min,current=level>=r.min&&level<=r.max,card=document.createElement('div');card.className='rank-item '+(current?'current':unlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='rank-icon';icon.textContent=r.icon;const name=document.createElement('div');name.className='rank-name';name.textContent=r.name;const meta=document.createElement('div');meta.className='rank-meta';const xpStart=xpAtLevel(r.min),xpEnd=r.max===Infinity?null:xpAtLevel(r.max+1)-1;meta.textContent=`Levels ${r.min}–${r.max===Infinity?'∞':r.max} · ${xpStart.toLocaleString()}–${xpEnd===null?'∞':xpEnd.toLocaleString()} XP`;const status=document.createElement('div');status.className='rank-status';status.textContent=current?'★ CURRENT RANK':unlocked?'UNLOCKED':'🔒 LOCKED';card.append(icon,name,meta,status);map.append(card)})}
 }
 let xpToastTimer=null;function showXPToast(amount,reason){const el=$('#xpToast');if(!el)return;const positive=Number(amount)>0,negative=Number(amount)<0;el.className='xp-toast show '+(positive?'positive':negative?'negative':'');const headline=positive?'XP increased!':negative?'XP decreased':'Study session saved';el.innerHTML=`<div>${Number(amount)!==0?`<span class="toast-amount">${positive?'+':''}${amount} XP</span>`:''}<strong>${headline}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=reason||'';clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
@@ -170,11 +179,14 @@ async function awardXP(source,id){const {data,error:e}=await db.rpc('award_activ
 
 function renderList(target,items,kind){let el=$(target);if(!el)return;el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('div');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);if(kind==='task'){const awarded=await awardXP('task',item.id);if(awarded!==null)showXPToast(cb.checked?awarded:-10,cb.checked?'Task completed':'Task unchecked')}await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;span.style.flex='1';row.append(cb,span);let del=document.createElement('button');del.className='secondary delete-btn';del.textContent='×';del.title=kind==='task'?'Delete task':'Archive habit';del.onclick=async()=>{if(!confirm(kind==='task'?'Delete this task?':'Remove this habit from your active list? Past completion records will be preserved.'))return;let r=kind==='task'?await db.from('tasks').delete().eq('id',item.id):await db.from('habits').update({active:false}).eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del);el.append(row)})}
 function render(){
-  renderList('#tasks',tasks,'task');renderList('#habits',habits,'habit');
+  renderList('#tasks',tasks,'task');
+  renderList('#habits',habits,'habit');
   renderGoals();
-  let m=mood?.mood||'';
-  $('#moodstat').textContent=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[m]||'—';
-  $$('.mood').forEach(b=>b.classList.toggle('selected',b.dataset.mood===m))
+  // Mood is handled on its own page; update only mood buttons that still exist.
+  const currentMood=mood?.mood||'';
+  document.querySelectorAll('.mood').forEach(button=>{
+    if(button && button.classList) button.classList.toggle('selected',button.dataset.mood===currentMood);
+  });
 }
 function renderGoals(){
   const el=$('#goalsList'); if(!el)return; el.innerHTML='';
