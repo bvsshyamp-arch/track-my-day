@@ -492,4 +492,498 @@ async function loadStudyHistory(){
  sessions.forEach(s=>{const row=document.createElement('div');row.className='row';const details=document.createElement('div');details.style.flex='1';const title=document.createElement('strong');title.textContent=s.subject||'Study session';const secs=s.duration_seconds??((s.duration_minutes||0)*60);const time=document.createElement('p');time.className='muted';time.textContent=`${String(Math.floor(secs/3600)).padStart(2,'0')}:${String(Math.floor(secs%3600/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')} · ${new Date(s.studied_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;details.append(title,time);if(s.notes){const note=document.createElement('p');note.className='muted';note.textContent=s.notes;details.append(note)}row.append(details);history.append(row)});
  });
 }
+</script></body></html><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Track My Day</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#151d31;--ink:#edf2ff;--muted:#9aa8c2;--line:#29344d;--a:#8b9cff;--soft:#263254;--green:#43d9a3;--gold:#f6c75b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 55%);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1050px;margin:auto;padding:22px 16px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{display:flex;gap:10px;align-items:center}.logo{background:var(--a);color:white;border-radius:12px;padding:9px 13px;font-weight:800}.brand h1{font-size:18px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:0}.muted{color:var(--muted);font-size:12px}.auth,.card,.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 28px #0002}.auth{max-width:420px;margin:7vh auto;box-shadow:0 8px 25px #00000008}.auth h2{margin:0}.field{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}.primary,.secondary{border-radius:10px;padding:10px 14px}.primary{background:var(--a);color:white;border:0}.secondary{background:#202b43;border:1px solid var(--line);color:var(--ink)}.actions{display:flex;gap:8px}.actions>*{flex:1}.msg{font-size:12px;margin-top:12px;color:var(--muted)}.error{color:#b42318}.ok{color:#16835f}.hidden{display:none!important}.app{display:none}.layout{display:grid;grid-template-columns:180px 1fr;gap:18px}.side{height:max-content}.nav{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:9px;color:#687383}.nav.active{background:var(--soft);color:var(--a);font-weight:700}.nav{color:var(--muted)}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:15px}.welcome h2{margin:0;font-size:25px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{font-size:25px;font-weight:750;margin-top:4px}.section{margin:20px 0 9px;font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.row input{accent-color:var(--a)}.row.done span{text-decoration:line-through;color:#9aa3af}.add{display:flex;gap:7px;margin-top:10px}.add input{flex:1;min-width:0}.moods{display:flex;gap:5px;margin:12px 0}.mood{flex:1;background:#202b43;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:19px}.mood small{display:block;font-size:9px;color:var(--muted)}.mood.selected{background:var(--soft);border-color:var(--a)}.page{display:none}.page.active{display:block}.journal{width:100%;min-height:180px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#10182a;color:var(--ink);font:14px/1.6 system-ui}.field{background:#10182a;color:var(--ink);border-color:var(--line)}.field::placeholder{color:#71809b}.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:linear-gradient(145deg,#1c2946,#151d31);border:1px solid var(--line);border-radius:14px;padding:14px}.metric .stat{font-size:26px}.metric small{color:var(--muted)}.panel-title{font-weight:700;margin:0 0 12px}.chart{display:flex;align-items:end;gap:9px;height:150px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0}.bar{width:min(100%,30px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#9aa8ff,#6379e8)}.bar-label{font-size:10px;color:var(--muted)}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.cal-cell{min-height:38px;border-radius:9px;background:#10182a;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}.cal-cell.active-day{background:#174b46;border-color:#2caa8b;color:#b9ffe9}.cal-cell.today{outline:2px solid var(--a)}.xp-pill{display:inline-flex;align-items:center;gap:5px;background:#49391b;color:#ffdc83;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}.streak-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.analytics-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:680px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.analytics-two{grid-template-columns:1fr}}.foot{text-align:center;color:#9aa3af;font-size:10px;margin-top:22px}@media(max-width:680px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;padding:6px}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.welcome h2{font-size:22px}}
+
+.save-session-btn{display:block;width:100%;margin:18px 0 22px;padding:15px 18px;background:linear-gradient(135deg,#19b985,#087f68);color:#fff;border:2px solid #55e6bd;border-radius:13px;font-size:16px;font-weight:850;letter-spacing:.5px;box-shadow:0 8px 22px #0b987344}
+.save-session-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.delete-btn{margin-left:auto!important;color:#ffb4b4!important;border-color:#75404b!important;flex:0 0 auto}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.completion-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;height:100%;min-width:0}
+.completion-bars{height:100%;display:flex;align-items:end;gap:4px;width:100%;justify-content:center}
+.completion-bar{width:min(35%,18px);min-height:2px;border-radius:6px 6px 2px 2px}
+.journal-entry{padding:13px 0;border-bottom:1px solid var(--line)}
+.journal-entry:last-child{border-bottom:0}
+.journal-entry-date{font-weight:750;color:var(--ink);margin-bottom:5px}
+.journal-entry-preview{white-space:pre-wrap;color:var(--muted);font-size:13px;max-height:58px;overflow:hidden}
+.session-day-title{margin:20px 0 6px;color:var(--a);font-size:14px;font-weight:800}
+.journal-calendar-day{min-height:54px;cursor:pointer;position:relative}.journal-calendar-day.has-entry{border-color:#43d9a3;color:var(--ink)}.journal-calendar-day .mood-dot{font-size:16px;line-height:1.1}.journal-calendar-day .day-number{font-size:11px}.goal-group-title{margin:15px 0 6px;color:var(--a);font-weight:800}.goal-meta{font-size:11px;color:var(--muted);margin-top:3px}
+@media(max-width:680px){.save-session-btn{font-size:15px}}
+
+.level-card{padding:16px}.level-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.level-rank{font-size:18px;font-weight:800;margin-top:3px}.level-total{text-align:right;display:flex;flex-direction:column}.level-total strong{font-size:21px;color:var(--gold)}.level-labels{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:11px;color:var(--muted)}.level-labels strong{color:var(--a);font-size:13px}.level-track{height:13px;background:#0d1425;border:1px solid var(--line);border-radius:20px;overflow:hidden}.level-fill{height:100%;width:0;background:linear-gradient(90deg,#687cf0,#43d9a3);border-radius:20px;transition:width .7s ease}.level-numbers{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}.level-numbers span{color:var(--muted)}.rank-map{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.rank-item{border:1px solid var(--line);background:#10182a;border-radius:12px;padding:12px;min-width:0}.rank-item.current{border-color:var(--green);background:#14352f;box-shadow:0 0 0 1px #43d9a344}.rank-item.unlocked{opacity:1}.rank-item.locked{opacity:.55}.rank-icon{font-size:23px}.rank-name{font-weight:800;margin:4px 0 1px}.rank-meta{font-size:10px;color:var(--muted)}.rank-status{font-size:10px;margin-top:7px;color:var(--green);font-weight:700}.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achievement-card{background:#10182a;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;gap:11px;align-items:flex-start;min-width:0}.achievement-card.unlocked{border-color:#b68a35;background:linear-gradient(145deg,#332a18,#151d31)}.achievement-card.locked{opacity:.72}.achievement-icon{font-size:28px;line-height:1.2;min-width:34px;text-align:center}.achievement-name{font-weight:800}.achievement-desc,.achievement-meta{font-size:11px;color:var(--muted)}.achievement-meta{margin-top:5px}.achievement-filter{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.achievement-filter button{font-size:12px}.achievement-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}@media(max-width:680px){.achievement-grid{grid-template-columns:1fr}}.xp-toast{position:fixed;right:20px;bottom:20px;z-index:9999;max-width:min(340px,calc(100vw - 32px));padding:13px 17px;border-radius:13px;background:#142a26;border:1px solid #43d9a3;color:#eafff6;box-shadow:0 12px 35px #0007;opacity:0;transform:translateY(12px);pointer-events:none;transition:all .25s ease}.xp-toast.show{opacity:1;transform:translateY(0)}.xp-toast.negative{background:#351b25;border-color:#e8798c}.xp-toast .toast-amount{font-size:20px;font-weight:900;margin-right:8px}.xp-toast.positive .toast-amount{color:#62e6b6}.xp-toast.negative .toast-amount{color:#ff9bab}
+@media(max-width:680px){.rank-map{grid-template-columns:repeat(2,1fr)}.level-top{align-items:flex-start}.level-rank{font-size:16px}}
+
+</style></head><body><div class="wrap">
+<header class="head"><div class="brand"><div class="logo">T</div><div><h1>Track My Day</h1><p>A little progress, every day.</p></div></div><span class="muted" id="cloud">Not connected</span></header>
+<section class="auth" id="auth"><h2>Welcome to Track My Day</h2><p class="muted">Sign in to sync your progress across devices.</p><label class="muted">Email</label><input class="field" id="email" type="email" autocomplete="email" placeholder="you@example.com"><label class="muted">Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div class="actions"><button class="primary" id="signin">Sign in</button><button class="secondary" id="signup">Create account</button></div><div class="msg" id="msg">Use the same account on your laptop and Android.</div></section>
+<section class="app" id="app"><div class="layout"><aside class="side"><button class="nav active" data-page="home">⌂ Overview</button><button class="nav" data-page="tasksHabitsPage">☑ Tasks & Habits</button><button class="nav" data-page="journalPage">✎ Journal & Mood</button><button class="nav" data-page="journalHistoryPage">▤ Journal History</button><button class="nav" data-page="studyPage">▤ Study</button><button class="nav" data-page="goalsPage">◎ Goals</button><button class="nav" data-page="achievementsPage">🏆 Achievements</button><button class="nav" id="signout">↪ Sign out</button></aside><main>
+<section class="page active" id="home"><div class="welcome"><div><h2 id="greet">Your study dashboard</h2><p class="muted">Build focus. Track progress. Earn rewards.</p></div><span class="muted" id="date"></span></div>
+<div class="dashboard-grid"><div class="metric"><small>⚡ Total XP</small><div class="stat" id="xpTotal">0</div><small id="xpLevel">Level 1 · Beginner</small></div><div class="metric"><small>🔥 Current streak</small><div class="stat" id="currentStreak">0 days</div><small>Keep your rhythm</small></div><div class="metric"><small>🏆 Best streak</small><div class="stat" id="bestStreak">0 days</div><small>Your personal record</small></div><div class="metric"><small>⏱ Today’s study time</small><div class="stat" id="totalStudyHours">0h</div><small>Resets daily · history is kept</small></div></div>
+<div class="card level-card" id="levelCard" style="margin-top:12px">
+  <div class="level-top"><div><div class="muted">YOUR CURRENT RANK</div><div class="level-rank" id="levelRank">🌱 Beginner · Level 1</div></div><div class="level-total"><strong id="levelTotalXP">0 XP</strong><span class="muted" id="levelRemaining">100 XP to next level</span></div></div>
+  <div class="level-labels"><span id="previousLevelLabel">Level 0</span><strong id="currentLevelLabel">Level 1</strong><span id="nextLevelLabel">Level 2</span></div>
+  <div class="level-track"><div class="level-fill" id="levelFill"></div></div>
+  <div class="level-numbers"><strong id="levelProgressText">0 / 100 XP</strong><span id="levelPercent">0%</span></div>
+</div>
+<div class="analytics-two" style="margin-top:12px"><div class="metric"><small>Task completion today</small><div class="stat" id="taskstat">0%</div></div><div class="metric"><small>Habit completion today</small><div class="stat" id="habitstat">0%</div></div></div>
+
+<div class="section">Study activity · last 7 days</div><div class="card"><div id="studyChart" class="chart"></div><p class="muted" id="studyChartCaption">Your study time will appear here.</p></div>
+<div class="section">Task & habit completion · last 7 days</div><div class="card"><div id="completionChart" class="chart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#8b9cff"></i>Tasks</span><span><i class="legend-dot" style="background:#43d9a3"></i>Habits</span></div><p class="muted" id="completionChartCaption">Daily completion percentages.</p></div>
+<div class="section">Consistency calendar</div><div class="card"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="calendarMonth"></strong><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><p class="muted">Highlighted days = at least 30 minutes of study or one completed task.</p></div>
+<div class="section">Rank progression map</div><div class="card rank-map" id="rankMap"></div>
+</section><section class="page" id="tasksHabitsPage"><div class="welcome"><div><h2>Tasks & Habits</h2><p class="muted">Manage your daily tasks and build consistent habits.</p></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
+<section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?" readonly></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="secondary" id="editjournal">Edit</button><button class="primary" id="savejournal" disabled>Save journal</button><button class="secondary" id="openJournalHistory">View journal history</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section><section class="page" id="journalHistoryPage"><div class="welcome"><div><h2>Journal History</h2><p class="muted">Your saved reflections, arranged by date.</p></div><button class="secondary" id="backToJournal">Back to journal</button></div><div class="card"><div class="calendar-head"><button class="secondary" id="journalPrevMonth">‹</button><strong id="journalCalendarMonth"></strong><button class="secondary" id="journalNextMonth">›</button></div><div class="calendar" id="journalCalendar"></div><p class="muted">Tap a date with a mood marker to open that day’s journal as a .txt file.</p></div></section>
+<section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
+<div class="study-tracker">
+  <h3>Study Timer</h3>
+
+  <div class="card" style="text-align:center;padding:24px">
+    <div id="studyTimer" style="font-size:42px;font-weight:bold;font-variant-numeric:tabular-nums">
+      00:00:00
+    </div>
+    <p id="timerStatus" class="muted">Ready to focus?</p>
+
+    <button class="nav" id="startStudyBtn" onclick="startStudyTimer()">Start</button>
+    <button class="nav" id="pauseStudyBtn" onclick="pauseStudyTimer()">Pause</button>
+    <button class="nav" onclick="stopStudyTimer()">Stop</button>
+    <button class="nav" onclick="resetStudyTimer()">Reset</button>
+    
+  </div>
+
+  <h3>Record a Study Session</h3>
+
+  <label class="muted">Subject</label>
+  <input class="field" id="studySubject" placeholder="e.g. Mathematics">
+
+  <label class="muted">Duration</label>
+  <div class="two">
+    <div><label class="muted" for="studyMinutes">Minutes</label><input class="field" id="studyMinutes" type="number" min="0" step="1" placeholder="e.g. 25"></div>
+    <div><label class="muted" for="studySeconds">Seconds</label><input class="field" id="studySeconds" type="number" min="0" max="59" step="1" placeholder="e.g. 30"></div>
+  </div>
+  <p class="muted">Enter both parts, for example 25 minutes and 30 seconds.</p>
+
+  <label class="muted">Notes</label>
+  <textarea class="field" id="studyNotes" placeholder="What did you study today?"></textarea>
+
+  <button class="save-session-btn" id="saveStudySessionBtn" onclick="saveStudySession()">✦ SAVE STUDY SESSION ✦</button>
+
+  <h3>Study History</h3>
+  <div id="studyHistory">
+    <p class="muted">Your saved sessions will appear here.</p>
+  </div>
+</div>
+</div></section><section class="page" id="goalsPage">
+  <div class="welcome"><div><h2>Goal board</h2><p class="muted">Small steps make big goals achievable.</p></div></div>
+  <div class="card">
+    <label class="muted" for="goalTitle">Goal</label>
+    <input class="field" id="goalTitle" maxlength="120" placeholder="e.g. Finish Python fundamentals">
+    <label class="muted" for="goalDescription">Description (optional)</label>
+    <textarea class="field" id="goalDescription" rows="2" placeholder="What does success look like?"></textarea>
+    <button class="primary" id="addGoal">Add goal</button>
+  </div>
+  <div class="section">My goals</div>
+  <div class="card"><div id="goalsList"><p class="muted">Loading your goals...</p></div></div>
+</section><section class="page" id="achievementsPage"><div class="welcome"><div><h2>🏆 Trophy Room</h2><p class="muted">Celebrate every milestone. Earn badges and bonus XP.</p></div></div><div class="card"><div class="achievement-summary"><div><div class="muted">ACHIEVEMENTS UNLOCKED</div><div class="stat" id="achievementCount">0 / 50</div></div><div class="xp-pill" id="achievementPercent">0%</div></div><div class="level-track"><div class="level-fill" id="achievementFill"></div></div></div><div class="section">Your achievements</div><div class="achievement-filter" id="achievementFilters"><button class="secondary active" data-ach-filter="All">All</button><button class="secondary" data-ach-filter="Streaks">🔥 Streaks</button><button class="secondary" data-ach-filter="Study">📚 Study</button><button class="secondary" data-ach-filter="Tasks">✅ Tasks</button><button class="secondary" data-ach-filter="Habits">🌿 Habits</button><button class="secondary" data-ach-filter="Ranks">🎯 Ranks</button><button class="secondary" data-ach-filter="Special">🌟 Special</button><button class="secondary" data-ach-filter="Goals">🎯 Goals</button><button class="secondary" data-ach-filter="Journal">📔 Journal</button><button class="secondary" data-ach-filter="Mood">🌈 Mood</button></div><div class="achievement-grid" id="achievementGrid"><p class="muted">Loading achievements…</p></div></section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toLocaleDateString('en-CA');let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],editingJournal=null,achievementFilter='All',achievementRows=[],achievementBusy=false,analytics={sessions:[],allTasks:[],xp:[],allHabits:[],habitCompletions:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+$('#date').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',weekday:'short'});$('#journaldate').textContent=new Date().toLocaleDateString(undefined,{dateStyle:'full'});
+function message(t,c=''){ $('#msg').textContent=t;$('#msg').className='msg '+c}
+function error(e){console.error(e);$('#cloud').textContent='Sync issue';message(e.message||'Database request failed. Check the setup instructions.','error')}
+async function load(){ $('#cloud').textContent='Syncing…';let results=await Promise.all([db.from('tasks').select('*').eq('task_date',today).order('created_at'),db.from('habits').select('*').eq('active',true).order('created_at'),db.from('habit_completions').select('habit_id').eq('completed_date',today),db.from('journal_entries').select('*').eq('entry_date',today).maybeSingle(),db.from('mood_entries').select('*').gte('recorded_at',today+'T00:00:00').lt('recorded_at',new Date(Date.now()+86400000).toISOString().slice(0,10)+'T00:00:00').order('recorded_at',{ascending:false}).limit(1),db.from('goals').select('*').order('created_at',{ascending:false})]);for(let r of results)if(r.error)throw r.error;tasks=results[0].data||[];habits=results[1].data||[];done=new Set((results[2].data||[]).map(x=>x.habit_id));journal=results[3].data;mood=(results[4].data||[])[0]||null;goals=results[5].data||[];$('#journaltext').value=journal?.content||'';$('#journaltext').readOnly=true;$('#editjournal').disabled=!journal;$('#savejournal').disabled=true;editingJournal=null;await loadAnalytics();render();renderAnalytics();await loadAndCheckAchievements();$('#cloud').textContent='☁ Synced'}
+
+async function loadAnalytics(){
+ const since=new Date();since.setDate(since.getDate()-90);
+ const [sr,tr,xr,hr,cr]=await Promise.all([
+  db.from('study_sessions').select('id,subject,duration_minutes,duration_seconds,studied_at,notes').order('studied_at',{ascending:false}),
+  db.from('tasks').select('id,title,completed,task_date,created_at').gte('task_date',since.toISOString().slice(0,10)),
+  db.from('xp_events').select('xp,source,created_at').order('created_at',{ascending:false}),
+  db.from('habits').select('id,created_at,active'),
+  db.from('habit_completions').select('habit_id,completed_date').gte('completed_date',since.toISOString().slice(0,10))
+ ]);
+ if(sr.error)throw sr.error;if(tr.error)throw tr.error;if(xr.error)throw xr.error;if(hr.error)throw hr.error;if(cr.error)throw cr.error;
+ analytics={sessions:sr.data||[],allTasks:tr.data||[],xp:xr.data||[],allHabits:hr.data||[],habitCompletions:cr.data||[]};
+}
+function dayKey(d){return new Date(d).toLocaleDateString('en-CA')}
+function getQualifiedDays(){
+ const totals=new Map();analytics.sessions.forEach(x=>{const k=dayKey(x.studied_at);totals.set(k,(totals.get(k)||0)+(x.duration_seconds??(x.duration_minutes||0)*60))});
+ const qualified=new Set([...totals].filter(([,secs])=>secs>=1800).map(([k])=>k));
+ const taskDays=new Set(analytics.allTasks.filter(x=>x.completed).map(x=>x.task_date));
+ const habitDays=new Set(analytics.habitCompletions.map(x=>x.completed_date));
+ taskDays.forEach(k=>{if(habitDays.has(k))qualified.add(k)});
+ return qualified;
+}
+function getStreaks(){
+ const active=getQualifiedDays(), todayKey=dayKey(new Date());let current=0,cursor=new Date();
+ if(!active.has(todayKey))cursor.setDate(cursor.getDate()-1);
+ while(active.has(dayKey(cursor))){current++;cursor.setDate(cursor.getDate()-1)}
+ const days=[...active].sort();let best=0,run=0,prev=null;
+ for(const d of days){const dt=new Date(d+'T12:00:00');if(prev){const diff=Math.round((dt-prev)/86400000);run=diff===1?run+1:1}else run=1;best=Math.max(best,run);prev=dt}
+ return {current,best};
+}
+const RANKS=[{name:'Beginner',icon:'🌱',min:1,max:4,xpPerLevel:100,penalty:5},{name:'Focused',icon:'🎯',min:5,max:9,xpPerLevel:150,penalty:10},{name:'Consistent',icon:'🔥',min:10,max:19,xpPerLevel:200,penalty:15},{name:'Dedicated',icon:'⚡',min:20,max:34,xpPerLevel:250,penalty:20},{name:'Scholar',icon:'🎓',min:35,max:49,xpPerLevel:300,penalty:25},{name:'Master',icon:'👑',min:50,max:Infinity,xpPerLevel:350,penalty:30}];
+function xpRequiredForLevel(level){return (RANKS.find(r=>level>=r.min&&level<=r.max)||RANKS[0]).xpPerLevel;}
+function xpAtLevel(level){let total=0;for(let current=1;current<level;current++)total+=xpRequiredForLevel(current);return total;}
+function levelFromXP(xp){let level=1;while(xp>=xpAtLevel(level+1))level++;return level;}
+function rankForLevel(level){return RANKS.find(r=>level>=r.min&&level<=r.max)||RANKS[0];}
+function updateLevelUI(xp){
+ const level=levelFromXP(xp),start=xpAtLevel(level),next=xpAtLevel(level+1),within=Math.max(0,xp-start),needed=next-start,percent=Math.min(100,within/needed*100),rank=rankForLevel(level);
+ const setText=(selector,value)=>{const element=$(selector);if(element)element.textContent=value};
+ setText('#xpLevel',`Level ${level} · ${rank.name}`);
+ setText('#levelRank',`${rank.icon} ${rank.name} · Level ${level}`);
+ setText('#levelTotalXP',`${xp.toLocaleString()} XP`);
+ setText('#levelRemaining',`${Math.max(0,next-xp).toLocaleString()} XP to next level`);
+ setText('#previousLevelLabel',level===1?'Start':`Level ${level-1}`);
+ setText('#currentLevelLabel',`Level ${level}`);
+ setText('#nextLevelLabel',`Level ${level+1}`);
+ const fill=$('#levelFill');if(fill)fill.style.width=percent+'%';
+ setText('#levelProgressText',`${within.toLocaleString()} / ${needed.toLocaleString()} XP`);
+ setText('#levelPercent',Math.floor(percent)+'%');
+ const map=$('#rankMap');if(map){map.innerHTML='';RANKS.forEach(r=>{const unlocked=level>=r.min,current=level>=r.min&&level<=r.max,card=document.createElement('div');card.className='rank-item '+(current?'current':unlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='rank-icon';icon.textContent=r.icon;const name=document.createElement('div');name.className='rank-name';name.textContent=r.name;const meta=document.createElement('div');meta.className='rank-meta';const xpStart=xpAtLevel(r.min),xpEnd=r.max===Infinity?null:xpAtLevel(r.max+1)-1;meta.textContent=`Levels ${r.min}–${r.max===Infinity?'∞':r.max} · ${r.xpPerLevel} XP per level · starts at ${xpStart.toLocaleString()} XP`;const status=document.createElement('div');status.className='rank-status';status.textContent=current?'★ CURRENT RANK':unlocked?'UNLOCKED':'🔒 LOCKED';card.append(icon,name,meta,status);map.append(card)})}
+}
+let xpToastTimer=null,xpToastQueue=[];function showXPToast(amount,reason){xpToastQueue.push({amount:Number(amount)||0,reason:reason||''});if(!xpToastTimer)displayNextXPToast();}
+function displayNextXPToast(){const el=$('#xpToast');if(!el){xpToastQueue=[];xpToastTimer=null;return}const item=xpToastQueue.shift();if(!item){el.classList.remove('show');xpToastTimer=null;return}const amount=item.amount,positive=amount>0,negative=amount<0;el.className='xp-toast show '+(positive?'positive':negative?'negative':'');const headline=String(item.reason||'').includes('Achievement unlocked')?'Achievement unlocked!':positive?'XP increased!':negative?'XP decreased':'Study session saved';el.innerHTML=`<div>${amount!==0?`<span class="toast-amount">${positive?'+':''}${amount} XP</span>`:''}<strong>${headline}</strong></div><div style="font-size:12px;margin-top:3px;opacity:.85"></div>`;el.lastElementChild.textContent=item.reason;clearTimeout(xpToastTimer);xpToastTimer=setTimeout(()=>{el.classList.remove('show');xpToastTimer=setTimeout(displayNextXPToast,300)},3600)}
+function renderAnalytics(){
+ const todayKey=dayKey(new Date());
+ const todaySeconds=analytics.sessions.filter(x=>dayKey(x.studied_at)===todayKey).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);
+ $('#totalStudyHours').textContent=(todaySeconds/3600).toFixed(1)+'h';
+ const studySeconds=analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0);const studyXP=Math.floor(studySeconds/300);const nonStudyXP=analytics.xp.filter(x=>!(String(x.source||'').toLowerCase().includes('study'))).reduce((a,x)=>a+Number(x.xp||0),0);const xp=Math.max(0,studyXP+nonStudyXP);$('#xpTotal').textContent=xp;updateLevelUI(xp);
+ const st=getStreaks();$('#currentStreak').textContent=st.current+' days';$('#bestStreak').textContent=st.best+' days';
+ const todayTasks=analytics.allTasks.filter(x=>x.task_date===todayKey);
+ const todayHabits=analytics.allHabits.filter(x=>x.active!==false&&dayKey(x.created_at)<=todayKey);
+ const todayDone=new Set(analytics.habitCompletions.filter(x=>x.completed_date===todayKey).map(x=>x.habit_id));
+ $('#taskstat').textContent=(todayTasks.length?Math.round(todayTasks.filter(x=>x.completed).length/todayTasks.length*100):0)+'%';
+ $('#habitstat').textContent=(todayHabits.length?Math.round(todayHabits.filter(x=>todayDone.has(x.id)).length/todayHabits.length*100):0)+'%';
+ const dates=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dates.push(d)}
+ const hours=dates.map(d=>analytics.sessions.filter(x=>dayKey(x.studied_at)===dayKey(d)).reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/3600);
+ drawBars('#studyChart',dates.map((d,i)=>({label:d.toLocaleDateString(undefined,{weekday:'short'}),value:hours[i],display:hours[i].toFixed(1)+'h'})));
+ $('#studyChartCaption').textContent=`${hours.reduce((a,b)=>a+b,0).toFixed(1)} study hours in the last 7 days.`;
+ const pct=dates.map(d=>{const k=dayKey(d),ts=analytics.allTasks.filter(x=>x.task_date===k),hs=analytics.allHabits.filter(x=>x.active!==false&&dayKey(x.created_at)<=k),hd=new Set(analytics.habitCompletions.filter(x=>x.completed_date===k).map(x=>x.habit_id));return {task:ts.length?ts.filter(x=>x.completed).length/ts.length*100:0,habit:hs.length?hs.filter(x=>hd.has(x.id)).length/hs.length*100:0}});
+ drawCompletionBars(pct,dates);$('#completionChartCaption').textContent='Each pair shows the percentage of tasks and habits completed that day.';
+ renderCalendar();
+}
+function drawCompletionBars(items,dates){
+ const el=$('#completionChart');if(!el)return;el.innerHTML='';
+ items.forEach((x,i)=>{const day=document.createElement('div');day.className='completion-day';const bars=document.createElement('div');bars.className='completion-bars';
+ [['Tasks',x.task,'#8b9cff'],['Habits',x.habit,'#43d9a3']].forEach(([name,val,color])=>{const bar=document.createElement('div');bar.className='completion-bar';bar.style.height=Math.max(val>0?3:0,val)+'%';bar.style.background=color;bar.title=`${name}: ${Math.round(val)}%`;bars.append(bar)});
+ const label=document.createElement('span');label.className='bar-label';label.textContent=dates[i].toLocaleDateString(undefined,{weekday:'short'});day.append(bars,label);el.append(day)});
+}
+function drawBars(selector,items){const el=$(selector);if(!el)return;el.innerHTML='';const max=Math.max(0.25,...items.map(x=>x.value));items.forEach(x=>{const w=document.createElement('div');w.className='bar-wrap';const b=document.createElement('div');b.className='bar';b.style.height=(x.value/max*100)+'%';b.title=x.display;const l=document.createElement('span');l.className='bar-label';l.textContent=x.label;w.append(b,l);el.append(w)})}
+function renderCalendar(){const el=$('#calendar');if(!el)return;el.innerHTML='';const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$('#calendarMonth').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});['M','T','W','T','F','S','S'].forEach(x=>{const c=document.createElement('div');c.className='cal-cell';c.textContent=x;c.style.fontWeight='700';c.style.background='transparent';el.append(c)});const first=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<first;i++){const c=document.createElement('div');c.className='cal-cell';c.style.visibility='hidden';el.append(c)}const active=getQualifiedDays();const count=new Date(y,m+1,0).getDate();for(let n=1;n<=count;n++){const d=new Date(y,m,n),k=dayKey(d),c=document.createElement('div');c.className='cal-cell'+(active.has(k)?' active-day':'')+(k===dayKey(new Date())?' today':'');c.textContent=n;c.title=active.has(k)?'Progress recorded':'No activity recorded';el.append(c)}}
+$('#prevMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+async function awardXP(source,id){const {data,error:e}=await db.rpc('award_activity_xp',{p_source:source,p_source_id:id});if(e){error(e);return null}return Number(data)||0;}
+async function processPendingDailyXP(){
+ const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+ const localToday=new Date();localToday.setHours(0,0,0,0);
+ const pending=[];
+ for(let days=7;days>=1;days--){const d=new Date(localToday);d.setDate(d.getDate()-days);pending.push(dayKey(d));}
+ for(const activityDate of pending){
+  const {data,error:e}=await db.rpc('process_daily_xp',{p_date:activityDate,p_timezone:timezone});
+  if(e){error(e);return}
+  const result=Array.isArray(data)?data[0]:data;
+  const delta=Number(result?.xp_delta||0);
+  if(delta!==0)showXPToast(delta,result?.reason||'Daily XP update');
+ }
+}
+
+function renderList(target,items,kind){let el=$(target);if(!el)return;el.innerHTML='';if(!items.length){el.innerHTML='<p class="muted">Nothing here yet. Add your first one above.</p>';return}items.forEach(item=>{let row=document.createElement('div');row.className='row'+((kind==='task'?item.completed:done.has(item.id))?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=kind==='task'?item.completed:done.has(item.id);cb.onchange=async()=>{let r=kind==='task'?await db.from('tasks').update({completed:cb.checked}).eq('id',item.id):cb.checked?await db.from('habit_completions').insert({habit_id:item.id,completed_date:today}):await db.from('habit_completions').delete().eq('habit_id',item.id).eq('completed_date',today);if(r.error)return error(r.error);if(kind==='task'){const awarded=await awardXP('task',item.id);if(awarded!==null)showXPToast(cb.checked?awarded:-10,cb.checked?'Task completed':'Task unchecked')}await load()};let span=document.createElement('span');span.textContent=kind==='task'?item.title:item.name;span.style.flex='1';row.append(cb,span);let del=document.createElement('button');del.className='secondary delete-btn';del.textContent='×';del.title=kind==='task'?'Delete task':'Archive habit';del.onclick=async()=>{if(!confirm(kind==='task'?'Delete this task?':'Remove this habit from your active list? Past completion records will be preserved.'))return;let r=kind==='task'?await db.from('tasks').delete().eq('id',item.id):await db.from('habits').update({active:false}).eq('id',item.id);if(r.error)return error(r.error);await load()};row.append(del);el.append(row)})}
+function render(){
+  renderList('#tasks',tasks,'task');
+  renderList('#habits',habits,'habit');
+  renderGoals();
+  // Mood is handled on its own page; update only mood buttons that still exist.
+  const currentMood=mood?.mood||'';
+  document.querySelectorAll('.mood').forEach(button=>{
+    if(button && button.classList) button.classList.toggle('selected',button.dataset.mood===currentMood);
+  });
+}
+function renderGoals(){
+  const el=$('#goalsList'); if(!el)return; el.innerHTML='';
+  const pending=goals.filter(g=>!g.completed),completed=goals.filter(g=>g.completed).sort((a,b)=>new Date(b.completed_at||b.created_at)-new Date(a.completed_at||a.created_at));
+  const addGroup=(label,items)=>{const heading=document.createElement('div');heading.className='goal-group-title';heading.textContent=label+' ('+items.length+')';el.append(heading);if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=label==='Completed goals'?'No completed goals yet.':'No active goals.';el.append(empty);return}
+    items.forEach(goal=>{const row=document.createElement('div');row.className='row'+(goal.completed?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!goal.completed;cb.setAttribute('aria-label','Mark goal complete');cb.onchange=async()=>{const now=new Date().toISOString();const patch={completed:cb.checked,completed_at:cb.checked?now:null};const r=await db.from('goals').update(patch).eq('id',goal.id);if(r.error)return error(r.error);const awarded=await awardXP('goal',goal.id);if(awarded!==null)showXPToast(cb.checked?awarded:-50,cb.checked?'Goal completed':'Goal unchecked');await load()};const details=document.createElement('div');details.style.flex='1';const title=document.createElement('strong');title.textContent=goal.title||'Untitled goal';details.append(title);if(goal.description){const desc=document.createElement('p');desc.className='muted';desc.textContent=goal.description;details.append(desc)}const meta=document.createElement('div');meta.className='goal-meta';const added=new Date(goal.created_at).toLocaleDateString();meta.textContent='Added: '+added+(goal.completed?' · Completed: '+(goal.completed_at?new Date(goal.completed_at).toLocaleDateString():'Date not recorded'):'');details.append(meta);const del=document.createElement('button');del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Delete goal');del.onclick=async()=>{if(!confirm('Delete this goal?'))return;const r=await db.from('goals').delete().eq('id',goal.id);if(r.error)return error(r.error);await load()};row.append(cb,details,del);el.append(row)})};
+  if(!goals.length){el.innerHTML='<p class="muted">No goals yet. Add your first goal above.</p>';return}addGroup('Active goals',pending);addGroup('Completed goals',completed);
+}
+async function addGoal(){
+  const title=$('#goalTitle').value.trim(),description=$('#goalDescription').value.trim();
+  if(!title){$('#goalTitle').focus();return}
+  const r=await db.from('goals').insert({title,description,completed:false});
+  if(r.error)return error(r.error);
+  $('#goalTitle').value='';$('#goalDescription').value='';await load();
+}
+async function addTask(){let title=$('#tasktitle').value.trim();if(!title)return;let r=await db.from('tasks').insert({title,task_date:today});if(r.error)return error(r.error);$('#tasktitle').value='';await load()}
+async function addHabit(){let name=$('#habitname').value.trim();if(!name)return;let r=await db.from('habits').insert({name});if(r.error)return error(r.error);$('#habitname').value='';await load()}
+async function setMood(v){let r=await db.from('mood_entries').insert({mood:v});if(r.error)return error(r.error);await load()}
+const moodOptions=[['Great','😄'],['Good','🙂'],['Okay','😐'],['Low','😔'],['Stressed','😣']];['#moods','#moods2'].forEach(s=>{moodOptions.forEach(([v,emoji])=>{let b=document.createElement('button');b.className='mood';b.dataset.mood=v;b.innerHTML=emoji+'<small>'+v+'</small>';b.onclick=()=>setMood(v);const target=$(s);if(target)target.append(b)})});
+$('#addtask').onclick=addTask;$('#addhabit').onclick=addHabit;$('#addGoal').onclick=addGoal;$('#goalTitle').onkeydown=e=>{if(e.key==='Enter')addGoal()};$('#tasktitle').onkeydown=e=>{if(e.key==='Enter')addTask()};$('#habitname').onkeydown=e=>{if(e.key==='Enter')addHabit()};
+
+let journalEntriesCache=[],journalMoodsCache=[],journalCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+async function loadJournalHistory(){
+ const [jr,mr]=await Promise.all([db.from('journal_entries').select('*').order('entry_date',{ascending:false}),db.from('mood_entries').select('*').order('recorded_at',{ascending:false})]);
+ if(jr.error)return error(jr.error);if(mr.error)return error(mr.error);journalEntriesCache=jr.data||[];journalMoodsCache=mr.data||[];renderJournalCalendar();
+}
+function renderJournalCalendar(){const el=$('#journalCalendar');if(!el)return;el.innerHTML='';const y=journalCalendarMonth.getFullYear(),m=journalCalendarMonth.getMonth();$('#journalCalendarMonth').textContent=journalCalendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});['M','T','W','T','F','S','S'].forEach(x=>{const c=document.createElement('div');c.className='cal-cell';c.textContent=x;c.style.fontWeight='700';c.style.background='transparent';el.append(c)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const c=document.createElement('div');c.className='cal-cell';c.style.visibility='hidden';el.append(c)}const count=new Date(y,m+1,0).getDate();for(let n=1;n<=count;n++){const d=new Date(y,m,n),k=dayKey(d),entry=journalEntriesCache.find(x=>x.entry_date===k),moodEntry=journalMoodsCache.find(x=>dayKey(x.recorded_at)===k),emoji=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[moodEntry?.mood]||'';const c=document.createElement('button');c.className='cal-cell journal-calendar-day'+(entry?' has-entry':'')+(k===dayKey(new Date())?' today':'');c.innerHTML='<span class="day-number">'+n+'</span><span class="mood-dot">'+emoji+'</span>';c.title=entry?'Open journal for '+k+(moodEntry?' · '+moodEntry.mood:''):'No journal entry';c.disabled=!entry;c.onclick=()=>openJournalText(entry);el.append(c)}}
+function openJournalText(entry){const textContent='Track My Day — Journal\nDate: '+entry.entry_date+'\n\n'+(entry.content||'');const blob=new Blob([textContent],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const opened=window.open(url,'_blank');if(!opened){const a=document.createElement('a');a.href=url;a.download='journal-'+entry.entry_date+'.txt';a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}
+$('#journalPrevMonth').onclick=()=>{journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()-1);renderJournalCalendar()};$('#journalNextMonth').onclick=()=>{journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()+1);renderJournalCalendar()};
+$('#openJournalHistory').onclick=()=>{showPage('journalHistoryPage');loadJournalHistory()};
+$('#backToJournal').onclick=()=>showPage('journalPage');
+$('#editjournal').onclick=()=>{if(!journal&&!editingJournal)return;$('#journaltext').readOnly=false;$('#journaltext').focus();$('#savejournal').disabled=false;$('#journalstatus').textContent='Editing enabled. Press Save journal when finished.'};
+
+$('#savejournal').onclick=async()=>{if($('#journaltext').readOnly)return;let content=$('#journaltext').value;let target=editingJournal||journal;let r=target?await db.from('journal_entries').update({content}).eq('id',target.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';editingJournal=null;$('#journaltext').readOnly=true;$('#savejournal').disabled=true;$('#editjournal').disabled=false;await load();await loadJournalHistory()};
+const ACHIEVEMENTS=[
+{id:'streak_3',category:'Streaks',icon:'🌱',name:'Getting Started',desc:'Reach a 3-day qualifying streak.',xp:10,hidden:false},
+{id:'streak_7',category:'Streaks',icon:'🔥',name:'Unstoppable',desc:'Reach a 7-day qualifying streak.',xp:25,hidden:false},
+{id:'streak_14',category:'Streaks',icon:'⚡',name:'Consistency King',desc:'Reach a 14-day qualifying streak.',xp:50,hidden:false},
+{id:'streak_30',category:'Streaks',icon:'👑',name:'Iron Will',desc:'Reach a 30-day qualifying streak.',xp:100,hidden:false},
+{id:'streak_100',category:'Streaks',icon:'🏅',name:'Legendary Discipline',desc:'Reach a 100-day qualifying streak.',xp:250,hidden:false},
+{id:'study_1h',category:'Study',icon:'✏️',name:'First Step',desc:'Accumulate 1 study hour.',xp:10,hidden:false},
+{id:'study_10h',category:'Study',icon:'📖',name:'Bookworm',desc:'Accumulate 10 study hours.',xp:25,hidden:false},
+{id:'study_25h',category:'Study',icon:'🧠',name:'Knowledge Seeker',desc:'Accumulate 25 study hours.',xp:50,hidden:false},
+{id:'study_50h',category:'Study',icon:'🎓',name:'Scholar',desc:'Accumulate 50 study hours.',xp:100,hidden:false},
+{id:'study_100h',category:'Study',icon:'💡',name:'Mastermind',desc:'Accumulate 100 study hours.',xp:200,hidden:false},
+{id:'study_500h',category:'Study',icon:'🏆',name:'Study Legend',desc:'Accumulate 500 study hours.',xp:500,hidden:false},
+{id:'task_1',category:'Tasks',icon:'☑️',name:'Task Initiate',desc:'Complete your first task.',xp:5,hidden:false},
+{id:'task_25',category:'Tasks',icon:'💪',name:'Task Crusher',desc:'Complete 25 tasks.',xp:25,hidden:false},
+{id:'task_100',category:'Tasks',icon:'🚀',name:'Productivity Pro',desc:'Complete 100 tasks.',xp:75,hidden:false},
+{id:'task_500',category:'Tasks',icon:'⚙️',name:'Task Machine',desc:'Complete 500 tasks.',xp:200,hidden:false},
+{id:'task_10_day',category:'Tasks',icon:'🎯',name:'Perfectionist',desc:'Complete 10 tasks on one day.',xp:30,hidden:false},
+{id:'habit_1',category:'Habits',icon:'🌿',name:'Habit Starter',desc:'Complete a habit for the first time.',xp:5,hidden:false},
+{id:'habit_streak_7',category:'Habits',icon:'🪴',name:'Routine Builder',desc:'Complete at least one habit on 7 consecutive days.',xp:25,hidden:false},
+{id:'habit_streak_30',category:'Habits',icon:'🌳',name:'Habit Master',desc:'Complete at least one habit on 30 consecutive days.',xp:100,hidden:false},
+{id:'habit_500',category:'Habits',icon:'🍃',name:'Disciplined Soul',desc:'Record 500 habit completions.',xp:200,hidden:false},
+{id:'xp_100',category:'Ranks',icon:'💯',name:'First Hundred',desc:'Earn 100 lifetime XP.',xp:0,hidden:false},
+{id:'rank_focused',category:'Ranks',icon:'🎯',name:'Rising Star',desc:'Reach Focused rank.',xp:25,hidden:false},
+{id:'rank_consistent',category:'Ranks',icon:'🔥',name:'Consistency Champion',desc:'Reach Consistent rank.',xp:50,hidden:false},
+{id:'rank_dedicated',category:'Ranks',icon:'⚡',name:'Dedicated Soul',desc:'Reach Dedicated rank.',xp:100,hidden:false},
+{id:'rank_scholar',category:'Ranks',icon:'🎓',name:'Academic Elite',desc:'Reach Scholar rank.',xp:200,hidden:false},
+{id:'rank_master',category:'Ranks',icon:'👑',name:'The Ultimate Master',desc:'Reach Master rank.',xp:0,hidden:false},
+{id:'weekend_4',category:'Special',icon:'🏕️',name:'Weekend Warrior',desc:'Qualify on both days of 4 complete weekends.',xp:50,hidden:true},
+{id:'comeback_7',category:'Special',icon:'🦅',name:'Comeback Kid',desc:'Build a 7-day qualifying streak after a previous streak ended.',xp:30,hidden:true},
+{id:'early_bird',category:'Special',icon:'🌅',name:'Early Bird',desc:'Start a study session before 6 AM on 10 different days.',xp:30,hidden:true},
+{id:'marathoner',category:'Special',icon:'🏃',name:'Marathoner',desc:'Study for at least 3 hours in one day.',xp:50,hidden:true},
+{id:'perfect_day',category:'Special',icon:'✨',name:'Perfect Day',desc:'Study 30+ minutes, complete a task and complete a habit on one day.',xp:20,hidden:true},
+{id:'dedicated_month',category:'Special',icon:'🗓️',name:'Dedicated Month',desc:'Qualify on every day of a complete calendar month.',xp:100,hidden:true},
+{id:'goal_1',category:'Goals',icon:'🎯',name:'Goal Setter',desc:'Complete your first goal.',xp:10,hidden:false},
+{id:'goal_5',category:'Goals',icon:'🚀',name:'Dream Chaser',desc:'Complete 5 goals.',xp:25,hidden:false},
+{id:'goal_10',category:'Goals',icon:'💪',name:'Goal Crusher',desc:'Complete 10 goals.',xp:50,hidden:false},
+{id:'goal_25',category:'Goals',icon:'🧠',name:'Ambitious Mind',desc:'Complete 25 goals.',xp:100,hidden:false},
+{id:'goal_50',category:'Goals',icon:'👑',name:'Goal Legend',desc:'Complete 50 goals.',xp:200,hidden:false},
+{id:'journal_1',category:'Journal',icon:'✍️',name:'First Reflection',desc:'Save your first non-empty journal entry.',xp:10,hidden:false},
+{id:'journal_7',category:'Journal',icon:'📖',name:'Dear Diary',desc:'Save journal entries on 7 different days.',xp:25,hidden:false},
+{id:'journal_30',category:'Journal',icon:'📝',name:'Story of My Life',desc:'Save journal entries on 30 different days.',xp:50,hidden:false},
+{id:'journal_100',category:'Journal',icon:'💭',name:'Mindful Writer',desc:'Save journal entries on 100 different days.',xp:100,hidden:false},
+{id:'journal_365',category:'Journal',icon:'🏆',name:'Living Chronicle',desc:'Save journal entries on 365 different days.',xp:250,hidden:false},
+{id:'mood_1',category:'Mood',icon:'😊',name:'Mood Explorer',desc:'Record your mood for the first time.',xp:5,hidden:false},
+{id:'mood_7',category:'Mood',icon:'🌈',name:'Emotional Awareness',desc:'Record moods on 7 different days.',xp:20,hidden:false},
+{id:'mood_30',category:'Mood',icon:'🪞',name:'Know Thyself',desc:'Record moods on 30 different days.',xp:50,hidden:false},
+{id:'mood_100',category:'Mood',icon:'🧘',name:'Mindful Soul',desc:'Record moods on 100 different days.',xp:100,hidden:false},
+{id:'mood_365',category:'Mood',icon:'💜',name:'Emotional Journey',desc:'Record moods on 365 different days.',xp:250,hidden:false},
+{id:'mood_journal_7',category:'Mood',icon:'📝',name:'Feelings & Words',desc:'Record a mood and save a journal entry on the same 7 different days.',xp:30,hidden:false},
+{id:'mood_journal_30',category:'Mood',icon:'🌻',name:'Self-Reflection',desc:'Record a mood and save a journal entry on the same 30 different days.',xp:75,hidden:false},
+{id:'complete_self',category:'Special',icon:'🏅',name:'Complete Self',desc:'Unlock at least one achievement in every other category.',xp:150,hidden:true}
+];
+function longestRun(dateSet){const dates=[...dateSet].sort();let best=0,run=0,prev=null;for(const key of dates){const d=new Date(key+'T12:00:00');run=prev&&Math.round((d-prev)/86400000)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
+function achievementEvidence(data){
+ const studyByDay=new Map(),taskByDay=new Map(),habitByDay=new Map();let totalStudySeconds=0;
+ for(const row of data.sessions){const k=dayKey(row.studied_at),sec=Number(row.duration_seconds??(row.duration_minutes||0)*60);studyByDay.set(k,(studyByDay.get(k)||0)+sec);totalStudySeconds+=sec}
+ for(const row of data.tasks){if(row.completed&&row.task_date)taskByDay.set(row.task_date,(taskByDay.get(row.task_date)||0)+1)}
+ for(const row of data.completions){if(row.completed_date)habitByDay.set(row.completed_date,(habitByDay.get(row.completed_date)||0)+1)}
+ const qualified=new Set();for(const [k,v] of studyByDay)if(v>=1800)qualified.add(k);for(const [k,v] of taskByDay)if(v>0&&habitByDay.has(k))qualified.add(k);
+ const habitDays=new Set(habitByDay.keys()),bestStreak=longestRun(qualified),habitStreak=longestRun(habitDays);
+ const weekendPairs=new Set();for(const k of qualified){const d=new Date(k+'T12:00:00');if(d.getDay()===6){const sun=new Date(d);sun.setDate(sun.getDate()+1);if(qualified.has(dayKey(sun)))weekendPairs.add(k)}}
+ let dedicatedMonth=false;const now=new Date();for(let y=2000;y<=now.getFullYear();y++){for(let m=0;m<12;m++){const start=new Date(y,m,1),end=new Date(y,m+1,0);if(end>=new Date(now.getFullYear(),now.getMonth(),1))continue;let all=true;for(let n=1;n<=end.getDate();n++){const d=new Date(y,m,n);if(!qualified.has(dayKey(d))){all=false;break}}if(all){dedicatedMonth=true;break}}if(dedicatedMonth)break}
+ const taskCount=data.tasks.filter(x=>x.completed).length,habitCount=data.completions.length,goalCount=data.goals.filter(x=>x.completed).length;
+ const maxTasksInDay=Math.max(0,...taskByDay.values()),earlyDays=new Set(data.sessions.filter(x=>{const d=new Date(x.studied_at);return d.getHours()<6}).map(x=>dayKey(x.studied_at))).size;
+ const journalDays=new Set(data.journals.filter(x=>x.entry_date&&String(x.content||'').trim().length>0).map(x=>x.entry_date));
+ const moodDays=new Set(data.moods.filter(x=>x.recorded_at).map(x=>dayKey(x.recorded_at)));
+ const reflectionDays=new Set([...journalDays].filter(k=>moodDays.has(k)));
+ const lifetimeStudyXP=Math.floor(totalStudySeconds/300),lifetimeOtherXP=data.xp.reduce((sum,x)=>sum+Math.max(0,Number(x.xp)||0),0),lifetimeXP=lifetimeStudyXP+lifetimeOtherXP;
+ const currentStudyXP=Math.floor(totalStudySeconds/300),currentOtherXP=data.xp.reduce((sum,x)=>sum+Number(x.xp||0),0),currentXP=Math.max(0,currentStudyXP+currentOtherXP),level=levelFromXP(currentXP);
+ const sorted=[...qualified].sort();let comeback=false;if(sorted.length){let run=0,hadBreak=false,prev=null;for(const k of sorted){const d=new Date(k+'T12:00:00');if(prev){const gap=Math.round((d-prev)/86400000);if(gap===1)run++;else{if(run>0)hadBreak=true;run=1}}else run=1;if(run>=7&&hadBreak){comeback=true;break}prev=d}}
+ return {totalStudySeconds,studyByDay,taskByDay,habitByDay,qualified,bestStreak,habitStreak,taskCount,habitCount,goalCount,maxTasksInDay,earlyDays,weekendPairs:weekendPairs.size,dedicatedMonth,lifetimeXP,level,journalDays,moodDays,reflectionDays,comeback};
+}
+function getAchievementUnlocks(e){const eligible=new Set([
+ ...(e.bestStreak>=3?['streak_3']:[]),...(e.bestStreak>=7?['streak_7']:[]),...(e.bestStreak>=14?['streak_14']:[]),...(e.bestStreak>=30?['streak_30']:[]),...(e.bestStreak>=100?['streak_100']:[]),
+ ...(e.totalStudySeconds>=3600?['study_1h']:[]),...(e.totalStudySeconds>=36000?['study_10h']:[]),...(e.totalStudySeconds>=90000?['study_25h']:[]),...(e.totalStudySeconds>=180000?['study_50h']:[]),...(e.totalStudySeconds>=360000?['study_100h']:[]),...(e.totalStudySeconds>=1800000?['study_500h']:[]),
+ ...(e.taskCount>=1?['task_1']:[]),...(e.taskCount>=25?['task_25']:[]),...(e.taskCount>=100?['task_100']:[]),...(e.taskCount>=500?['task_500']:[]),...(e.maxTasksInDay>=10?['task_10_day']:[]),
+ ...(e.habitCount>=1?['habit_1']:[]),...(e.habitStreak>=7?['habit_streak_7']:[]),...(e.habitStreak>=30?['habit_streak_30']:[]),...(e.habitCount>=500?['habit_500']:[]),
+ ...(e.lifetimeXP>=100?['xp_100']:[]),...(e.level>=5?['rank_focused']:[]),...(e.level>=10?['rank_consistent']:[]),...(e.level>=20?['rank_dedicated']:[]),...(e.level>=35?['rank_scholar']:[]),...(e.level>=50?['rank_master']:[]),
+ ...(e.weekendPairs>=4?['weekend_4']:[]),...(e.comeback?['comeback_7']:[]),...(e.earlyDays>=10?['early_bird']:[]),...(Math.max(0,...e.studyByDay.values())>=10800?['marathoner']:[]),...([...e.qualified].some(k=>(e.studyByDay.get(k)||0)>=1800&&(e.taskByDay.get(k)||0)>0&&e.habitByDay.has(k))?['perfect_day']:[]),...(e.dedicatedMonth?['dedicated_month']:[]),
+ ...(e.goalCount>=1?['goal_1']:[]),...(e.goalCount>=5?['goal_5']:[]),...(e.goalCount>=10?['goal_10']:[]),...(e.goalCount>=25?['goal_25']:[]),...(e.goalCount>=50?['goal_50']:[]),
+ ...(e.journalDays.size>=1?['journal_1']:[]),...(e.journalDays.size>=7?['journal_7']:[]),...(e.journalDays.size>=30?['journal_30']:[]),...(e.journalDays.size>=100?['journal_100']:[]),...(e.journalDays.size>=365?['journal_365']:[]),
+ ...(e.moodDays.size>=1?['mood_1']:[]),...(e.moodDays.size>=7?['mood_7']:[]),...(e.moodDays.size>=30?['mood_30']:[]),...(e.moodDays.size>=100?['mood_100']:[]),...(e.moodDays.size>=365?['mood_365']:[]),...(e.reflectionDays.size>=7?['mood_journal_7']:[]),...(e.reflectionDays.size>=30?['mood_journal_30']:[])
+ ]);
+ const categories=['Streaks','Study','Tasks','Habits','Ranks','Goals','Journal','Mood'];
+ const hasEveryCategory=categories.every(category=>ACHIEVEMENTS.some(a=>a.category===category&&eligible.has(a.id)));
+ if(hasEveryCategory)eligible.add('complete_self');
+ return eligible;
+}
+async function fetchAllAchievementRows(table,columns,orderColumn){let rows=[],offset=0,batch=[];do{let q=db.from(table).select(columns);if(orderColumn)q=q.order(orderColumn);const {data,error:e}=await q.range(offset,offset+999);if(e)throw e;batch=data||[];rows.push(...batch);offset+=batch.length}while(batch.length===1000);return rows}
+async function loadAndCheckAchievements(){if(achievementBusy)return;achievementBusy=true;try{
+ const [sessions,tasksAll,completions,goalsAll,xpEvents,unlockedRows,journals,moods]=await Promise.all([
+ fetchAllAchievementRows('study_sessions','duration_minutes,duration_seconds,studied_at','studied_at'),
+ fetchAllAchievementRows('tasks','completed,task_date','task_date'),
+ fetchAllAchievementRows('habit_completions','completed_date,habit_id','completed_date'),
+ fetchAllAchievementRows('goals','completed,completed_at,created_at','created_at'),
+ fetchAllAchievementRows('xp_events','xp,source,created_at','created_at'),
+ fetchAllAchievementRows('user_achievements','achievement_id,unlocked_at,reward_xp','unlocked_at'),
+ fetchAllAchievementRows('journal_entries','entry_date,content','entry_date'),
+ fetchAllAchievementRows('mood_entries','recorded_at,mood','recorded_at')
+ ]);
+ const evidence=achievementEvidence({sessions,tasks:tasksAll,completions,goals:goalsAll,xp:xpEvents,journals,moods});
+ const eligible=getAchievementUnlocks(evidence),existing=new Set(unlockedRows.map(x=>x.achievement_id));
+ for(const item of ACHIEVEMENTS){if(!eligible.has(item.id)||existing.has(item.id))continue;const {data,error:e}=await db.rpc('claim_achievement',{p_achievement_id:item.id});if(e)throw e;const result=Array.isArray(data)?data[0]:data;if(result?.unlocked){existing.add(item.id);showXPToast(Number(result.reward_xp)||0,`🏆 Achievement unlocked: ${item.name}`)}}
+ const {data:rows,error:readError}=await db.from('user_achievements').select('achievement_id,unlocked_at,reward_xp').order('unlocked_at',{ascending:false});if(readError)throw readError;achievementRows=rows||[];renderAchievements();
+ }catch(e){console.error('Achievement check:',e);if(String(e.message||'').includes('user_achievements')||String(e.message||'').includes('claim_achievement')){$('#achievementGrid').innerHTML='<p class="muted">Achievement setup is not complete. Run the v7.5.1 Supabase migration, then refresh.</p>';}else error(e)}finally{achievementBusy=false}}
+
+function renderAchievements(){const grid=$('#achievementGrid');if(!grid)return;const unlocked=new Map(achievementRows.map(x=>[x.achievement_id,x]));const visible=ACHIEVEMENTS.filter(a=>achievementFilter==='All'||a.category===achievementFilter);grid.innerHTML='';visible.forEach(a=>{const record=unlocked.get(a.id),isUnlocked=!!record,hidden=a.hidden&&!isUnlocked;const card=document.createElement('div');card.className='achievement-card '+(isUnlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='achievement-icon';icon.textContent=hidden?'❔':a.icon;const body=document.createElement('div');body.style.minWidth='0';const name=document.createElement('div');name.className='achievement-name';name.textContent=hidden?'Hidden achievement':a.name;const desc=document.createElement('div');desc.className='achievement-desc';desc.textContent=hidden?'Unlock this secret achievement to reveal its details.':a.desc;const meta=document.createElement('div');meta.className='achievement-meta';meta.textContent=isUnlocked?'✓ Unlocked '+new Date(record.unlocked_at).toLocaleDateString():(a.xp?`Reward: +${a.xp} XP`:'Badge reward');body.append(name,desc,meta);card.append(icon,body);grid.append(card)});const count=unlocked.size,total=ACHIEVEMENTS.length;$('#achievementCount').textContent=`${count} / ${total}`;$('#achievementPercent').textContent=Math.floor(count/total*100)+'%';$('#achievementFill').style.width=(count/total*100)+'%';}
+$$('[data-ach-filter]').forEach(b=>b.onclick=()=>{achievementFilter=b.dataset.achFilter;$$('[data-ach-filter]').forEach(x=>x.classList.toggle('active',x===b));renderAchievements()});
+function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='journalHistoryPage')loadJournalHistory()}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+async function enter(user){$('#auth').classList.add('hidden');$('#app').style.display='block';$('#greet').textContent='Welcome back!';try {
+  await load();
+  await loadStudyHistory();
+  await loadAnalytics();
+  await processPendingDailyXP();
+  await loadAnalytics();renderAnalytics();
+  await loadAndCheckAchievements();
+} catch(e) {
+  error(e);
+}}
+$('#signup').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6)return message('Enter a valid email and password of at least 6 characters.','error');message('Creating account…');let {data,error:e}=await db.auth.signUp({email,password});if(e)return message(e.message,'error');if(data.session)enter(data.user);else message('Account created. Check your email for a confirmation link, then sign in.','ok')};
+$('#signin').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||!password)return message('Enter your email and password.','error');message('Signing in…');let {data,error:e}=await db.auth.signInWithPassword({email,password});if(e)return message(e.message,'error');enter(data.user)};
+$('#signout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.getSession().then(({data,error:e})=>{if(e)return error(e);if(data.session)enter(data.session.user)});
+
+// STUDY TIMER
+let studyElapsedMs = 0;
+let studyStartedAt = null;
+let studyInterval = null;
+
+function updateStudyTimer() {
+  const totalMs = studyElapsedMs +
+    (studyStartedAt ? Date.now() - studyStartedAt : 0);
+
+  const totalSeconds = Math.floor(totalMs / 1000);
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+
+  $('#studyTimer').textContent = `${hours}:${minutes}:${seconds}`;
+}
+
+function startStudyTimer() {
+  if (studyStartedAt !== null) return;
+
+  studyStartedAt = Date.now();
+  $('#timerStatus').textContent = 'Focus time!';
+
+  studyInterval = setInterval(updateStudyTimer, 250);
+  updateStudyTimer();
+}
+
+function pauseStudyTimer() {
+  if (studyStartedAt === null) return;
+
+  studyElapsedMs += Date.now() - studyStartedAt;
+  studyStartedAt = null;
+
+  clearInterval(studyInterval);
+  studyInterval = null;
+
+  $('#timerStatus').textContent = 'Paused';
+  updateStudyTimer();
+}
+
+function stopStudyTimer() {
+  if (studyStartedAt !== null) {
+    studyElapsedMs += Date.now() - studyStartedAt;
+    studyStartedAt = null;
+  }
+
+  clearInterval(studyInterval);
+  studyInterval = null;
+
+  const totalSeconds = Math.floor(studyElapsedMs / 1000);
+  if (totalSeconds > 0) {
+    $('#studyMinutes').value = Math.floor(totalSeconds / 60);
+    $('#studySeconds').value = totalSeconds % 60;
+  }
+
+  $('#timerStatus').textContent = 'Stopped — save your session!';
+  updateStudyTimer();
+}
+
+function resetStudyTimer() {
+  clearInterval(studyInterval);
+  studyInterval = null;
+  studyElapsedMs = 0;
+  studyStartedAt = null;
+
+  $('#studyTimer').textContent = '00:00:00';
+  $('#timerStatus').textContent = 'Ready to focus?';
+}
+
+// SAVE STUDY SESSION TO SUPABASE
+  async function saveStudySession() {
+  if (studyStartedAt !== null) stopStudyTimer();
+
+  const previousStudyXP = Math.floor(analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/300);
+  const subject = $('#studySubject').value.trim();
+  const minutes = Number($('#studyMinutes').value || 0);
+  const seconds = Number($('#studySeconds').value || 0);
+  const durationSeconds = minutes * 60 + seconds;
+  const notes = $('#studyNotes').value.trim();
+
+  if (!subject) {
+    alert('Please enter a subject.');
+    return;
+  }
+
+  if (!Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || seconds < 0 || seconds > 59 || durationSeconds < 1) {
+    alert('Enter whole minutes (0 or more) and seconds (0–59), with a total duration greater than zero.');
+    return;
+  }
+
+  const { data: savedSession, error: saveError } = await db
+    .from('study_sessions')
+    .insert({
+      subject: subject,
+      duration_minutes: Math.floor(durationSeconds / 60),
+      duration_seconds: durationSeconds,
+      notes: notes
+    })
+    .select('id')
+    .single();
+
+  if (saveError) {
+    error(saveError);
+    return;
+  }
+
+  // Study XP is calculated cumulatively: 1 XP per 5 minutes across all saved sessions.
+  $('#studySubject').value = '';
+  $('#studyMinutes').value = '';
+  $('#studySeconds').value = '';
+  $('#studyNotes').value = '';
+
+  resetStudyTimer();
+  await loadStudyHistory();
+  await loadAnalytics();renderAnalytics();await loadAndCheckAchievements();
+  const newStudyXP=Math.floor(analytics.sessions.reduce((a,x)=>a+(x.duration_seconds??(x.duration_minutes||0)*60),0)/300);
+  const earnedStudyXP=newStudyXP-previousStudyXP;showXPToast(earnedStudyXP>0?earnedStudyXP:0,earnedStudyXP>0?'Study session saved · cumulative 5-minute milestone reached':'Study session saved · no new 5-minute XP milestone yet.');
+
+  $('#timerStatus').textContent = 'Session saved successfully!';
+}
+// DISPLAY SAVED STUDY HISTORY
+async function loadStudyHistory(){
+ const {data,error:historyError}=await db.from('study_sessions').select('id,subject,duration_minutes,duration_seconds,notes,studied_at').order('studied_at',{ascending:false}).limit(100);
+ if(historyError){error(historyError);return}
+ const history=$('#studyHistory');history.innerHTML='';
+ if(!data||!data.length){history.innerHTML='<p class="muted">No study sessions yet. Start your first one!</p>';return}
+ const groups=new Map();data.forEach(s=>{const k=dayKey(s.studied_at);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)});
+ groups.forEach((sessions,k)=>{const h=document.createElement('div');h.className='session-day-title';h.textContent=k===dayKey(new Date())?'Today':k===dayKey(new Date(Date.now()-86400000))?'Yesterday':new Date(k+'T12:00:00').toLocaleDateString(undefined,{dateStyle:'full'});history.append(h);
+ sessions.forEach(s=>{const row=document.createElement('div');row.className='row';const details=document.createElement('div');details.style.flex='1';const title=document.createElement('strong');title.textContent=s.subject||'Study session';const secs=s.duration_seconds??((s.duration_minutes||0)*60);const time=document.createElement('p');time.className='muted';time.textContent=`${String(Math.floor(secs/3600)).padStart(2,'0')}:${String(Math.floor(secs%3600/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')} · ${new Date(s.studied_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;details.append(title,time);if(s.notes){const note=document.createElement('p');note.className='muted';note.textContent=s.notes;details.append(note)}row.append(details);history.append(row)});
+ });
+}
 </script></body></html>
