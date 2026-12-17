@@ -91,7 +91,7 @@
   </div>
   <div class="section">My goals</div>
   <div class="card"><div id="goalsList"><p class="muted">Loading your goals...</p></div></div>
-</section><section class="page" id="achievementsPage"><div class="welcome"><div><h2>🏆 Trophy Room</h2><p class="muted">Celebrate every milestone. Earn badges and bonus XP.</p></div></div><div class="card"><div class="achievement-summary"><div><div class="muted">ACHIEVEMENTS UNLOCKED</div><div class="stat" id="achievementCount">0 / 33</div></div><div class="xp-pill" id="achievementPercent">0%</div></div><div class="level-track"><div class="level-fill" id="achievementFill"></div></div></div><div class="section">Your achievements</div><div class="achievement-filter" id="achievementFilters"><button class="secondary active" data-ach-filter="All">All</button><button class="secondary" data-ach-filter="Streaks">🔥 Streaks</button><button class="secondary" data-ach-filter="Study">📚 Study</button><button class="secondary" data-ach-filter="Tasks">✅ Tasks</button><button class="secondary" data-ach-filter="Habits">🌿 Habits</button><button class="secondary" data-ach-filter="Ranks">🎯 Ranks</button><button class="secondary" data-ach-filter="Special">🌟 Special</button></div><div class="achievement-grid" id="achievementGrid"><p class="muted">Loading achievements…</p></div></section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+</section><section class="page" id="achievementsPage"><div class="welcome"><div><h2>🏆 Trophy Room</h2><p class="muted">Celebrate every milestone. Earn badges and bonus XP.</p></div></div><div class="card"><div class="achievement-summary"><div><div class="muted">ACHIEVEMENTS UNLOCKED</div><div class="stat" id="achievementCount">0 / 50</div></div><div class="xp-pill" id="achievementPercent">0%</div></div><div class="level-track"><div class="level-fill" id="achievementFill"></div></div></div><div class="section">Your achievements</div><div class="achievement-filter" id="achievementFilters"><button class="secondary active" data-ach-filter="All">All</button><button class="secondary" data-ach-filter="Streaks">🔥 Streaks</button><button class="secondary" data-ach-filter="Study">📚 Study</button><button class="secondary" data-ach-filter="Tasks">✅ Tasks</button><button class="secondary" data-ach-filter="Habits">🌿 Habits</button><button class="secondary" data-ach-filter="Ranks">🎯 Ranks</button><button class="secondary" data-ach-filter="Special">🌟 Special</button><button class="secondary" data-ach-filter="Goals">🎯 Goals</button><button class="secondary" data-ach-filter="Journal">📔 Journal</button><button class="secondary" data-ach-filter="Mood">🌈 Mood</button></div><div class="achievement-grid" id="achievementGrid"><p class="muted">Loading achievements…</p></div></section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toLocaleDateString('en-CA');let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],editingJournal=null,achievementFilter='All',achievementRows=[],achievementBusy=false,analytics={sessions:[],allTasks:[],xp:[],allHabits:[],habitCompletions:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -239,11 +239,11 @@ $('#editjournal').onclick=()=>{if(!journal&&!editingJournal)return;$('#journalte
 
 $('#savejournal').onclick=async()=>{if($('#journaltext').readOnly)return;let content=$('#journaltext').value;let target=editingJournal||journal;let r=target?await db.from('journal_entries').update({content}).eq('id',target.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';editingJournal=null;$('#journaltext').readOnly=true;$('#savejournal').disabled=true;$('#editjournal').disabled=false;await load();await loadJournalHistory()};
 const ACHIEVEMENTS=[
-{id:'streak_3',category:'Streaks',icon:'🌱',name:'Getting Started',desc:'Reach a 3-day streak.',xp:10,hidden:false},
-{id:'streak_7',category:'Streaks',icon:'🔥',name:'Unstoppable',desc:'Reach a 7-day streak.',xp:25,hidden:false},
-{id:'streak_14',category:'Streaks',icon:'⚡',name:'Consistency King',desc:'Reach a 14-day streak.',xp:50,hidden:false},
-{id:'streak_30',category:'Streaks',icon:'👑',name:'Iron Will',desc:'Reach a 30-day streak.',xp:100,hidden:false},
-{id:'streak_100',category:'Streaks',icon:'🏅',name:'Legendary Discipline',desc:'Reach a 100-day streak.',xp:250,hidden:false},
+{id:'streak_3',category:'Streaks',icon:'🌱',name:'Getting Started',desc:'Reach a 3-day qualifying streak.',xp:10,hidden:false},
+{id:'streak_7',category:'Streaks',icon:'🔥',name:'Unstoppable',desc:'Reach a 7-day qualifying streak.',xp:25,hidden:false},
+{id:'streak_14',category:'Streaks',icon:'⚡',name:'Consistency King',desc:'Reach a 14-day qualifying streak.',xp:50,hidden:false},
+{id:'streak_30',category:'Streaks',icon:'👑',name:'Iron Will',desc:'Reach a 30-day qualifying streak.',xp:100,hidden:false},
+{id:'streak_100',category:'Streaks',icon:'🏅',name:'Legendary Discipline',desc:'Reach a 100-day qualifying streak.',xp:250,hidden:false},
 {id:'study_1h',category:'Study',icon:'✏️',name:'First Step',desc:'Accumulate 1 study hour.',xp:10,hidden:false},
 {id:'study_10h',category:'Study',icon:'📖',name:'Bookworm',desc:'Accumulate 10 study hours.',xp:25,hidden:false},
 {id:'study_25h',category:'Study',icon:'🧠',name:'Knowledge Seeker',desc:'Accumulate 25 study hours.',xp:50,hidden:false},
@@ -266,12 +266,29 @@ const ACHIEVEMENTS=[
 {id:'rank_scholar',category:'Ranks',icon:'🎓',name:'Academic Elite',desc:'Reach Scholar rank.',xp:200,hidden:false},
 {id:'rank_master',category:'Ranks',icon:'👑',name:'The Ultimate Master',desc:'Reach Master rank.',xp:0,hidden:false},
 {id:'weekend_4',category:'Special',icon:'🏕️',name:'Weekend Warrior',desc:'Qualify on both days of 4 complete weekends.',xp:50,hidden:true},
-{id:'comeback_7',category:'Special',icon:'🦅',name:'Comeback Kid',desc:'Build a 7-day streak after a previous streak ended.',xp:30,hidden:true},
+{id:'comeback_7',category:'Special',icon:'🦅',name:'Comeback Kid',desc:'Build a 7-day qualifying streak after a previous streak ended.',xp:30,hidden:true},
 {id:'early_bird',category:'Special',icon:'🌅',name:'Early Bird',desc:'Start a study session before 6 AM on 10 different days.',xp:30,hidden:true},
 {id:'marathoner',category:'Special',icon:'🏃',name:'Marathoner',desc:'Study for at least 3 hours in one day.',xp:50,hidden:true},
 {id:'perfect_day',category:'Special',icon:'✨',name:'Perfect Day',desc:'Study 30+ minutes, complete a task and complete a habit on one day.',xp:20,hidden:true},
-{id:'triple_threat',category:'Special',icon:'🎖️',name:'Triple Threat',desc:'Complete 3 goals.',xp:30,hidden:true},
-{id:'dedicated_month',category:'Special',icon:'🗓️',name:'Dedicated Month',desc:'Qualify on every day of a complete calendar month.',xp:100,hidden:true}
+{id:'dedicated_month',category:'Special',icon:'🗓️',name:'Dedicated Month',desc:'Qualify on every day of a complete calendar month.',xp:100,hidden:true},
+{id:'goal_1',category:'Goals',icon:'🎯',name:'Goal Setter',desc:'Complete your first goal.',xp:10,hidden:false},
+{id:'goal_5',category:'Goals',icon:'🚀',name:'Dream Chaser',desc:'Complete 5 goals.',xp:25,hidden:false},
+{id:'goal_10',category:'Goals',icon:'💪',name:'Goal Crusher',desc:'Complete 10 goals.',xp:50,hidden:false},
+{id:'goal_25',category:'Goals',icon:'🧠',name:'Ambitious Mind',desc:'Complete 25 goals.',xp:100,hidden:false},
+{id:'goal_50',category:'Goals',icon:'👑',name:'Goal Legend',desc:'Complete 50 goals.',xp:200,hidden:false},
+{id:'journal_1',category:'Journal',icon:'✍️',name:'First Reflection',desc:'Save your first non-empty journal entry.',xp:10,hidden:false},
+{id:'journal_7',category:'Journal',icon:'📖',name:'Dear Diary',desc:'Save journal entries on 7 different days.',xp:25,hidden:false},
+{id:'journal_30',category:'Journal',icon:'📝',name:'Story of My Life',desc:'Save journal entries on 30 different days.',xp:50,hidden:false},
+{id:'journal_100',category:'Journal',icon:'💭',name:'Mindful Writer',desc:'Save journal entries on 100 different days.',xp:100,hidden:false},
+{id:'journal_365',category:'Journal',icon:'🏆',name:'Living Chronicle',desc:'Save journal entries on 365 different days.',xp:250,hidden:false},
+{id:'mood_1',category:'Mood',icon:'😊',name:'Mood Explorer',desc:'Record your mood for the first time.',xp:5,hidden:false},
+{id:'mood_7',category:'Mood',icon:'🌈',name:'Emotional Awareness',desc:'Record moods on 7 different days.',xp:20,hidden:false},
+{id:'mood_30',category:'Mood',icon:'🪞',name:'Know Thyself',desc:'Record moods on 30 different days.',xp:50,hidden:false},
+{id:'mood_100',category:'Mood',icon:'🧘',name:'Mindful Soul',desc:'Record moods on 100 different days.',xp:100,hidden:false},
+{id:'mood_365',category:'Mood',icon:'💜',name:'Emotional Journey',desc:'Record moods on 365 different days.',xp:250,hidden:false},
+{id:'mood_journal_7',category:'Mood',icon:'📝',name:'Feelings & Words',desc:'Record a mood and save a journal entry on the same 7 different days.',xp:30,hidden:false},
+{id:'mood_journal_30',category:'Mood',icon:'🌻',name:'Self-Reflection',desc:'Record a mood and save a journal entry on the same 30 different days.',xp:75,hidden:false},
+{id:'complete_self',category:'Special',icon:'🏅',name:'Complete Self',desc:'Unlock at least one achievement in every other category.',xp:150,hidden:true}
 ];
 function longestRun(dateSet){const dates=[...dateSet].sort();let best=0,run=0,prev=null;for(const key of dates){const d=new Date(key+'T12:00:00');run=prev&&Math.round((d-prev)/86400000)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
 function achievementEvidence(data){
@@ -280,39 +297,53 @@ function achievementEvidence(data){
  for(const row of data.tasks){if(row.completed&&row.task_date)taskByDay.set(row.task_date,(taskByDay.get(row.task_date)||0)+1)}
  for(const row of data.completions){if(row.completed_date)habitByDay.set(row.completed_date,(habitByDay.get(row.completed_date)||0)+1)}
  const qualified=new Set();for(const [k,v] of studyByDay)if(v>=1800)qualified.add(k);for(const [k,v] of taskByDay)if(v>0&&habitByDay.has(k))qualified.add(k);
- const habitDays=new Set(habitByDay.keys());const bestStreak=longestRun(qualified),habitStreak=longestRun(habitDays);
+ const habitDays=new Set(habitByDay.keys()),bestStreak=longestRun(qualified),habitStreak=longestRun(habitDays);
  const weekendPairs=new Set();for(const k of qualified){const d=new Date(k+'T12:00:00');if(d.getDay()===6){const sun=new Date(d);sun.setDate(sun.getDate()+1);if(qualified.has(dayKey(sun)))weekendPairs.add(k)}}
  let dedicatedMonth=false;const now=new Date();for(let y=2000;y<=now.getFullYear();y++){for(let m=0;m<12;m++){const start=new Date(y,m,1),end=new Date(y,m+1,0);if(end>=new Date(now.getFullYear(),now.getMonth(),1))continue;let all=true;for(let n=1;n<=end.getDate();n++){const d=new Date(y,m,n);if(!qualified.has(dayKey(d))){all=false;break}}if(all){dedicatedMonth=true;break}}if(dedicatedMonth)break}
  const taskCount=data.tasks.filter(x=>x.completed).length,habitCount=data.completions.length,goalCount=data.goals.filter(x=>x.completed).length;
- const maxTasksInDay=Math.max(0,...taskByDay.values());const earlyDays=new Set(data.sessions.filter(x=>{const d=new Date(x.studied_at);return d.getHours()<6}).map(x=>dayKey(x.studied_at))).size;
+ const maxTasksInDay=Math.max(0,...taskByDay.values()),earlyDays=new Set(data.sessions.filter(x=>{const d=new Date(x.studied_at);return d.getHours()<6}).map(x=>dayKey(x.studied_at))).size;
+ const journalDays=new Set(data.journals.filter(x=>x.entry_date&&String(x.content||'').trim().length>0).map(x=>x.entry_date));
+ const moodDays=new Set(data.moods.filter(x=>x.recorded_at).map(x=>dayKey(x.recorded_at)));
+ const reflectionDays=new Set([...journalDays].filter(k=>moodDays.has(k)));
  const lifetimeStudyXP=Math.floor(totalStudySeconds/300),lifetimeOtherXP=data.xp.reduce((sum,x)=>sum+Math.max(0,Number(x.xp)||0),0),lifetimeXP=lifetimeStudyXP+lifetimeOtherXP;
  const currentStudyXP=Math.floor(totalStudySeconds/300),currentOtherXP=data.xp.reduce((sum,x)=>sum+Number(x.xp||0),0),currentXP=Math.max(0,currentStudyXP+currentOtherXP),level=levelFromXP(currentXP);
  const sorted=[...qualified].sort();let comeback=false;if(sorted.length){let run=0,hadBreak=false,prev=null;for(const k of sorted){const d=new Date(k+'T12:00:00');if(prev){const gap=Math.round((d-prev)/86400000);if(gap===1)run++;else{if(run>0)hadBreak=true;run=1}}else run=1;if(run>=7&&hadBreak){comeback=true;break}prev=d}}
- return {totalStudySeconds,studyByDay,taskByDay,habitByDay,qualified,bestStreak,habitStreak,taskCount,habitCount,goalCount,maxTasksInDay,earlyDays,weekendPairs:weekendPairs.size,dedicatedMonth,lifetimeXP,level,comeback};
+ return {totalStudySeconds,studyByDay,taskByDay,habitByDay,qualified,bestStreak,habitStreak,taskCount,habitCount,goalCount,maxTasksInDay,earlyDays,weekendPairs:weekendPairs.size,dedicatedMonth,lifetimeXP,level,journalDays,moodDays,reflectionDays,comeback};
 }
-function getAchievementUnlocks(e){return new Set([
-...(e.bestStreak>=3?['streak_3']:[]),...(e.bestStreak>=7?['streak_7']:[]),...(e.bestStreak>=14?['streak_14']:[]),...(e.bestStreak>=30?['streak_30']:[]),...(e.bestStreak>=100?['streak_100']:[]),
-...(e.totalStudySeconds>=3600?['study_1h']:[]),...(e.totalStudySeconds>=36000?['study_10h']:[]),...(e.totalStudySeconds>=90000?['study_25h']:[]),...(e.totalStudySeconds>=180000?['study_50h']:[]),...(e.totalStudySeconds>=360000?['study_100h']:[]),...(e.totalStudySeconds>=1800000?['study_500h']:[]),
-...(e.taskCount>=1?['task_1']:[]),...(e.taskCount>=25?['task_25']:[]),...(e.taskCount>=100?['task_100']:[]),...(e.taskCount>=500?['task_500']:[]),...(e.maxTasksInDay>=10?['task_10_day']:[]),
-...(e.habitCount>=1?['habit_1']:[]),...(e.habitStreak>=7?['habit_streak_7']:[]),...(e.habitStreak>=30?['habit_streak_30']:[]),...(e.habitCount>=500?['habit_500']:[]),
-...(e.lifetimeXP>=100?['xp_100']:[]),...(e.level>=5?['rank_focused']:[]),...(e.level>=10?['rank_consistent']:[]),...(e.level>=20?['rank_dedicated']:[]),...(e.level>=35?['rank_scholar']:[]),...(e.level>=50?['rank_master']:[]),
-...(e.weekendPairs>=4?['weekend_4']:[]),...(e.comeback?['comeback_7']:[]),...(e.earlyDays>=10?['early_bird']:[]),...(Math.max(0,...e.studyByDay.values())>=10800?['marathoner']:[]),...([...e.qualified].some(k=>(e.studyByDay.get(k)||0)>=1800&&(e.taskByDay.get(k)||0)>0&&e.habitByDay.has(k))?['perfect_day']:[]),...(e.goalCount>=3?['triple_threat']:[]),...(e.dedicatedMonth?['dedicated_month']:[])
-]);}
-async function loadAndCheckAchievements(){if(achievementBusy)return;achievementBusy=true;try{
- const [sr,tr,cr,gr,xr,ar]=await Promise.all([
- db.from('study_sessions').select('duration_minutes,duration_seconds,studied_at').order('studied_at'),
- db.from('tasks').select('completed,task_date').order('task_date'),
- db.from('habit_completions').select('completed_date,habit_id').order('completed_date'),
- db.from('goals').select('completed,completed_at,created_at'),
- db.from('xp_events').select('xp,source,created_at'),
- db.from('user_achievements').select('achievement_id,unlocked_at,reward_xp')
+function getAchievementUnlocks(e){const eligible=new Set([
+ ...(e.bestStreak>=3?['streak_3']:[]),...(e.bestStreak>=7?['streak_7']:[]),...(e.bestStreak>=14?['streak_14']:[]),...(e.bestStreak>=30?['streak_30']:[]),...(e.bestStreak>=100?['streak_100']:[]),
+ ...(e.totalStudySeconds>=3600?['study_1h']:[]),...(e.totalStudySeconds>=36000?['study_10h']:[]),...(e.totalStudySeconds>=90000?['study_25h']:[]),...(e.totalStudySeconds>=180000?['study_50h']:[]),...(e.totalStudySeconds>=360000?['study_100h']:[]),...(e.totalStudySeconds>=1800000?['study_500h']:[]),
+ ...(e.taskCount>=1?['task_1']:[]),...(e.taskCount>=25?['task_25']:[]),...(e.taskCount>=100?['task_100']:[]),...(e.taskCount>=500?['task_500']:[]),...(e.maxTasksInDay>=10?['task_10_day']:[]),
+ ...(e.habitCount>=1?['habit_1']:[]),...(e.habitStreak>=7?['habit_streak_7']:[]),...(e.habitStreak>=30?['habit_streak_30']:[]),...(e.habitCount>=500?['habit_500']:[]),
+ ...(e.lifetimeXP>=100?['xp_100']:[]),...(e.level>=5?['rank_focused']:[]),...(e.level>=10?['rank_consistent']:[]),...(e.level>=20?['rank_dedicated']:[]),...(e.level>=35?['rank_scholar']:[]),...(e.level>=50?['rank_master']:[]),
+ ...(e.weekendPairs>=4?['weekend_4']:[]),...(e.comeback?['comeback_7']:[]),...(e.earlyDays>=10?['early_bird']:[]),...(Math.max(0,...e.studyByDay.values())>=10800?['marathoner']:[]),...([...e.qualified].some(k=>(e.studyByDay.get(k)||0)>=1800&&(e.taskByDay.get(k)||0)>0&&e.habitByDay.has(k))?['perfect_day']:[]),...(e.dedicatedMonth?['dedicated_month']:[]),
+ ...(e.goalCount>=1?['goal_1']:[]),...(e.goalCount>=5?['goal_5']:[]),...(e.goalCount>=10?['goal_10']:[]),...(e.goalCount>=25?['goal_25']:[]),...(e.goalCount>=50?['goal_50']:[]),
+ ...(e.journalDays.size>=1?['journal_1']:[]),...(e.journalDays.size>=7?['journal_7']:[]),...(e.journalDays.size>=30?['journal_30']:[]),...(e.journalDays.size>=100?['journal_100']:[]),...(e.journalDays.size>=365?['journal_365']:[]),
+ ...(e.moodDays.size>=1?['mood_1']:[]),...(e.moodDays.size>=7?['mood_7']:[]),...(e.moodDays.size>=30?['mood_30']:[]),...(e.moodDays.size>=100?['mood_100']:[]),...(e.moodDays.size>=365?['mood_365']:[]),...(e.reflectionDays.size>=7?['mood_journal_7']:[]),...(e.reflectionDays.size>=30?['mood_journal_30']:[])
  ]);
- for(const r of [sr,tr,cr,gr,xr,ar])if(r.error)throw r.error;
- const evidence=achievementEvidence({sessions:sr.data||[],tasks:tr.data||[],completions:cr.data||[],goals:gr.data||[],xp:xr.data||[]});
- const eligible=getAchievementUnlocks(evidence),existing=new Set((ar.data||[]).map(x=>x.achievement_id));
+ const categories=['Streaks','Study','Tasks','Habits','Ranks','Goals','Journal','Mood'];
+ const hasEveryCategory=categories.every(category=>ACHIEVEMENTS.some(a=>a.category===category&&eligible.has(a.id)));
+ if(hasEveryCategory)eligible.add('complete_self');
+ return eligible;
+}
+async function fetchAllAchievementRows(table,columns,orderColumn){let rows=[],offset=0,batch=[];do{let q=db.from(table).select(columns);if(orderColumn)q=q.order(orderColumn);const {data,error:e}=await q.range(offset,offset+999);if(e)throw e;batch=data||[];rows.push(...batch);offset+=batch.length}while(batch.length===1000);return rows}
+async function loadAndCheckAchievements(){if(achievementBusy)return;achievementBusy=true;try{
+ const [sessions,tasksAll,completions,goalsAll,xpEvents,unlockedRows,journals,moods]=await Promise.all([
+ fetchAllAchievementRows('study_sessions','duration_minutes,duration_seconds,studied_at','studied_at'),
+ fetchAllAchievementRows('tasks','completed,task_date','task_date'),
+ fetchAllAchievementRows('habit_completions','completed_date,habit_id','completed_date'),
+ fetchAllAchievementRows('goals','completed,completed_at,created_at','created_at'),
+ fetchAllAchievementRows('xp_events','xp,source,created_at','created_at'),
+ fetchAllAchievementRows('user_achievements','achievement_id,unlocked_at,reward_xp','unlocked_at'),
+ fetchAllAchievementRows('journal_entries','entry_date,content','entry_date'),
+ fetchAllAchievementRows('mood_entries','recorded_at,mood','recorded_at')
+ ]);
+ const evidence=achievementEvidence({sessions,tasks:tasksAll,completions,goals:goalsAll,xp:xpEvents,journals,moods});
+ const eligible=getAchievementUnlocks(evidence),existing=new Set(unlockedRows.map(x=>x.achievement_id));
  for(const item of ACHIEVEMENTS){if(!eligible.has(item.id)||existing.has(item.id))continue;const {data,error:e}=await db.rpc('claim_achievement',{p_achievement_id:item.id});if(e)throw e;const result=Array.isArray(data)?data[0]:data;if(result?.unlocked){existing.add(item.id);showXPToast(Number(result.reward_xp)||0,`🏆 Achievement unlocked: ${item.name}`)}}
  const {data:rows,error:readError}=await db.from('user_achievements').select('achievement_id,unlocked_at,reward_xp').order('unlocked_at',{ascending:false});if(readError)throw readError;achievementRows=rows||[];renderAchievements();
- }catch(e){console.error('Achievement check:',e);if(String(e.message||'').includes('user_achievements')||String(e.message||'').includes('claim_achievement')){$('#achievementGrid').innerHTML='<p class="muted">Achievement setup is not complete. Run the v7.5 Supabase migration, then refresh.</p>';}else error(e)}finally{achievementBusy=false}}
+ }catch(e){console.error('Achievement check:',e);if(String(e.message||'').includes('user_achievements')||String(e.message||'').includes('claim_achievement')){$('#achievementGrid').innerHTML='<p class="muted">Achievement setup is not complete. Run the v7.5.1 Supabase migration, then refresh.</p>';}else error(e)}finally{achievementBusy=false}}
+
 function renderAchievements(){const grid=$('#achievementGrid');if(!grid)return;const unlocked=new Map(achievementRows.map(x=>[x.achievement_id,x]));const visible=ACHIEVEMENTS.filter(a=>achievementFilter==='All'||a.category===achievementFilter);grid.innerHTML='';visible.forEach(a=>{const record=unlocked.get(a.id),isUnlocked=!!record,hidden=a.hidden&&!isUnlocked;const card=document.createElement('div');card.className='achievement-card '+(isUnlocked?'unlocked':'locked');const icon=document.createElement('div');icon.className='achievement-icon';icon.textContent=hidden?'❔':a.icon;const body=document.createElement('div');body.style.minWidth='0';const name=document.createElement('div');name.className='achievement-name';name.textContent=hidden?'Hidden achievement':a.name;const desc=document.createElement('div');desc.className='achievement-desc';desc.textContent=hidden?'Unlock this secret achievement to reveal its details.':a.desc;const meta=document.createElement('div');meta.className='achievement-meta';meta.textContent=isUnlocked?'✓ Unlocked '+new Date(record.unlocked_at).toLocaleDateString():(a.xp?`Reward: +${a.xp} XP`:'Badge reward');body.append(name,desc,meta);card.append(icon,body);grid.append(card)});const count=unlocked.size,total=ACHIEVEMENTS.length;$('#achievementCount').textContent=`${count} / ${total}`;$('#achievementPercent').textContent=Math.floor(count/total*100)+'%';$('#achievementFill').style.width=(count/total*100)+'%';}
 $$('[data-ach-filter]').forEach(b=>b.onclick=()=>{achievementFilter=b.dataset.achFilter;$$('[data-ach-filter]').forEach(x=>x.classList.toggle('active',x===b));renderAchievements()});
 function showPage(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='journalHistoryPage')loadJournalHistory()}$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
