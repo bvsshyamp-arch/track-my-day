@@ -21,6 +21,22 @@
 .level-card{padding:16px}.level-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.level-rank{font-size:18px;font-weight:800;margin-top:3px}.level-total{text-align:right;display:flex;flex-direction:column}.level-total strong{font-size:21px;color:var(--gold)}.level-labels{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:11px;color:var(--muted)}.level-labels strong{color:var(--a);font-size:13px}.level-track{height:13px;background:#0d1425;border:1px solid var(--line);border-radius:20px;overflow:hidden}.level-fill{height:100%;width:0;background:linear-gradient(90deg,#687cf0,#43d9a3);border-radius:20px;transition:width .7s ease}.level-numbers{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}.level-numbers span{color:var(--muted)}.rank-map{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.rank-item{border:1px solid var(--line);background:#10182a;border-radius:12px;padding:12px;min-width:0}.rank-item.current{border-color:var(--green);background:#14352f;box-shadow:0 0 0 1px #43d9a344}.rank-item.unlocked{opacity:1}.rank-item.locked{opacity:.55}.rank-icon{font-size:23px}.rank-name{font-weight:800;margin:4px 0 1px}.rank-meta{font-size:10px;color:var(--muted)}.rank-status{font-size:10px;margin-top:7px;color:var(--green);font-weight:700}.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achievement-card{background:#10182a;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;gap:11px;align-items:flex-start;min-width:0}.achievement-card.unlocked{border-color:#b68a35;background:linear-gradient(145deg,#332a18,#151d31)}.achievement-card.locked{opacity:.72}.achievement-icon{font-size:28px;line-height:1.2;min-width:34px;text-align:center}.achievement-name{font-weight:800}.achievement-desc,.achievement-meta{font-size:11px;color:var(--muted)}.achievement-meta{margin-top:5px}.achievement-filter{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.achievement-filter button{font-size:12px}.achievement-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}@media(max-width:680px){.achievement-grid{grid-template-columns:1fr}}.xp-toast{position:fixed;right:20px;bottom:20px;z-index:9999;max-width:min(340px,calc(100vw - 32px));padding:13px 17px;border-radius:13px;background:#142a26;border:1px solid #43d9a3;color:#eafff6;box-shadow:0 12px 35px #0007;opacity:0;transform:translateY(12px);pointer-events:none;transition:all .25s ease}.xp-toast.show{opacity:1;transform:translateY(0)}.xp-toast.negative{background:#351b25;border-color:#e8798c}.xp-toast .toast-amount{font-size:20px;font-weight:900;margin-right:8px}.xp-toast.positive .toast-amount{color:#62e6b6}.xp-toast.negative .toast-amount{color:#ff9bab}
 @media(max-width:680px){.rank-map{grid-template-columns:repeat(2,1fr)}.level-top{align-items:flex-start}.level-rank{font-size:16px}}
 
+
+/* Journal history reader modal */
+.journal-read-modal{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:18px}
+.journal-read-modal.open{display:flex}
+.journal-read-backdrop{position:absolute;inset:0;background:rgba(3,8,20,.78);backdrop-filter:blur(5px)}
+.journal-read-dialog{position:relative;width:min(680px,100%);max-height:min(82vh,820px);display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px #0009}
+.journal-read-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.journal-close-btn{flex:0 0 40px;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:17px;display:grid;place-items:center}
+.journal-read-content{padding:22px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.85;color:var(--ink);min-height:150px}
+body.journal-modal-open{overflow:hidden}
+.timer-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.timer-icon-btn{width:52px;height:52px;border:1px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;transition:transform .15s ease,background .15s ease}
+.timer-icon-btn:active{transform:scale(.94)}
+.timer-icon-btn.timer-start{background:var(--a);color:white;border-color:var(--a)}
+.timer-icon-btn:focus-visible,.journal-close-btn:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media(max-width:520px){.journal-read-modal{padding:10px;align-items:flex-end}.journal-read-dialog{max-height:88vh;border-radius:20px 20px 14px 14px}.journal-read-header{padding:16px}.journal-read-content{padding:18px 16px;font-size:15px;line-height:1.8}.timer-controls{gap:10px}.timer-icon-btn{width:50px;height:50px;border-radius:15px}}
 </style></head><body><div class="wrap">
 <header class="head"><div class="brand"><div class="logo">T</div><div><h1>Track My Day</h1><p>A little progress, every day.</p></div></div><span class="muted" id="cloud">Not connected</span></header>
 <section class="auth" id="auth"><h2>Welcome to Track My Day</h2><p class="muted">Sign in to sync your progress across devices.</p><label class="muted">Email</label><input class="field" id="email" type="email" autocomplete="email" placeholder="you@example.com"><label class="muted">Password</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div class="actions"><button class="primary" id="signin">Sign in</button><button class="secondary" id="signup">Create account</button></div><div class="msg" id="msg">Use the same account on your laptop and Android.</div></section>
@@ -65,10 +81,12 @@
     </div>
     <p id="timerStatus" class="muted">Ready to focus?</p>
 
-    <button class="nav" id="startStudyBtn" onclick="startStudyTimer()">Start</button>
-    <button class="nav" id="pauseStudyBtn" onclick="pauseStudyTimer()">Pause</button>
-    <button class="nav" onclick="stopStudyTimer()">Stop</button>
-    <button class="nav" onclick="resetStudyTimer()">Reset</button>
+    <div class="timer-controls" role="group" aria-label="Study timer controls">
+      <button class="timer-icon-btn timer-start" id="startStudyBtn" type="button" onclick="startStudyTimer()" aria-label="Start timer" title="Start timer"><span aria-hidden="true">▶</span></button>
+      <button class="timer-icon-btn" id="pauseStudyBtn" type="button" onclick="pauseStudyTimer()" aria-label="Pause timer" title="Pause timer"><span aria-hidden="true">Ⅱ</span></button>
+      <button class="timer-icon-btn" type="button" onclick="stopStudyTimer()" aria-label="Stop timer" title="Stop timer"><span aria-hidden="true">■</span></button>
+      <button class="timer-icon-btn" type="button" onclick="resetStudyTimer()" aria-label="Reset timer" title="Reset timer"><span aria-hidden="true">↻</span></button>
+    </div>
     
   </div>
 
@@ -105,7 +123,21 @@
   </div>
   <div class="section">My goals</div>
   <div class="card"><div id="goalsList"><p class="muted">Loading your goals...</p></div></div>
-</section><section class="page" id="achievementsPage"><div class="welcome"><div><h2>🏆 Trophy Room</h2><p class="muted">Celebrate every milestone. Earn badges and bonus XP.</p></div></div><div class="card"><div class="achievement-summary"><div><div class="muted">ACHIEVEMENTS UNLOCKED</div><div class="stat" id="achievementCount">0 / 50</div></div><div class="xp-pill" id="achievementPercent">0%</div></div><div class="level-track"><div class="level-fill" id="achievementFill"></div></div></div><div class="section">Your achievements</div><div class="achievement-filter" id="achievementFilters"><button class="secondary active" data-ach-filter="All">All</button><button class="secondary" data-ach-filter="Streaks">🔥 Streaks</button><button class="secondary" data-ach-filter="Study">📚 Study</button><button class="secondary" data-ach-filter="Tasks">✅ Tasks</button><button class="secondary" data-ach-filter="Habits">🌿 Habits</button><button class="secondary" data-ach-filter="Ranks">🎯 Ranks</button><button class="secondary" data-ach-filter="Special">🌟 Special</button><button class="secondary" data-ach-filter="Goals">🎯 Goals</button><button class="secondary" data-ach-filter="Journal">📔 Journal</button><button class="secondary" data-ach-filter="Mood">🌈 Mood</button></div><div class="achievement-grid" id="achievementGrid"><p class="muted">Loading achievements…</p></div></section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
+</section><section class="page" id="achievementsPage"><div class="welcome"><div><h2>🏆 Trophy Room</h2><p class="muted">Celebrate every milestone. Earn badges and bonus XP.</p></div></div><div class="card"><div class="achievement-summary"><div><div class="muted">ACHIEVEMENTS UNLOCKED</div><div class="stat" id="achievementCount">0 / 50</div></div><div class="xp-pill" id="achievementPercent">0%</div></div><div class="level-track"><div class="level-fill" id="achievementFill"></div></div></div><div class="section">Your achievements</div><div class="achievement-filter" id="achievementFilters"><button class="secondary active" data-ach-filter="All">All</button><button class="secondary" data-ach-filter="Streaks">🔥 Streaks</button><button class="secondary" data-ach-filter="Study">📚 Study</button><button class="secondary" data-ach-filter="Tasks">✅ Tasks</button><button class="secondary" data-ach-filter="Habits">🌿 Habits</button><button class="secondary" data-ach-filter="Ranks">🎯 Ranks</button><button class="secondary" data-ach-filter="Special">🌟 Special</button><button class="secondary" data-ach-filter="Goals">🎯 Goals</button><button class="secondary" data-ach-filter="Journal">📔 Journal</button><button class="secondary" data-ach-filter="Mood">🌈 Mood</button></div><div class="achievement-grid" id="achievementGrid"><p class="muted">Loading achievements…</p></div></section><div id="xpToast" class="xp-toast" role="status" aria-live="polite"></div></main></div><div class="journal-read-modal" id="journalReadModal" aria-hidden="true">
+  <div class="journal-read-backdrop" data-close-journal></div>
+  <section class="journal-read-dialog" role="dialog" aria-modal="true" aria-labelledby="journalReadHeading">
+    <header class="journal-read-header">
+      <div>
+        <p class="muted" style="margin:0 0 4px">JOURNAL ENTRY</p>
+        <h2 id="journalReadHeading" style="margin:0">A day in your words</h2>
+        <p class="muted" id="journalReadDate" style="margin:5px 0 0"></p>
+      </div>
+      <button class="journal-close-btn" id="closeJournalRead" type="button" aria-label="Close journal" title="Close"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="journal-read-content" id="journalReadContent"></div>
+  </section>
+</div>
+<div class="foot">TRACK MY DAY · CLOUD CONNECTED BUILD</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zakrfihkzoipizqlolna.supabase.co',KEY='sb_publishable_Why5RCR9SrbJr9C2FIsOcg_COcx7m_4',db=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],today=new Date().toLocaleDateString('en-CA');let tasks=[],habits=[],done=new Set(),journal=null,mood=null,goals=[],editingJournal=null,achievementFilter='All',achievementRows=[],achievementBusy=false,analytics={sessions:[],allTasks:[],xp:[],allHabits:[],habitCompletions:[]},calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -245,10 +277,30 @@ async function loadJournalHistory(){
  if(jr.error)return error(jr.error);if(mr.error)return error(mr.error);journalEntriesCache=jr.data||[];journalMoodsCache=mr.data||[];renderJournalCalendar();
 }
 function renderJournalCalendar(){const el=$('#journalCalendar');if(!el)return;el.innerHTML='';const y=journalCalendarMonth.getFullYear(),m=journalCalendarMonth.getMonth();$('#journalCalendarMonth').textContent=journalCalendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});['M','T','W','T','F','S','S'].forEach(x=>{const c=document.createElement('div');c.className='cal-cell';c.textContent=x;c.style.fontWeight='700';c.style.background='transparent';el.append(c)});const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){const c=document.createElement('div');c.className='cal-cell';c.style.visibility='hidden';el.append(c)}const count=new Date(y,m+1,0).getDate();for(let n=1;n<=count;n++){const d=new Date(y,m,n),k=dayKey(d),entry=journalEntriesCache.find(x=>x.entry_date===k),moodEntry=journalMoodsCache.find(x=>dayKey(x.recorded_at)===k),emoji=({Great:'😄',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😣'})[moodEntry?.mood]||'';const c=document.createElement('button');c.className='cal-cell journal-calendar-day'+(entry?' has-entry':'')+(k===dayKey(new Date())?' today':'');c.innerHTML='<span class="day-number">'+n+'</span><span class="mood-dot">'+emoji+'</span>';c.title=entry?'Open journal for '+k+(moodEntry?' · '+moodEntry.mood:''):'No journal entry';c.disabled=!entry;c.onclick=()=>openJournalText(entry);el.append(c)}}
-function openJournalText(entry){const textContent='Track My Day — Journal\nDate: '+entry.entry_date+'\n\n'+(entry.content||'');const blob=new Blob([textContent],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const opened=window.open(url,'_blank');if(!opened){const a=document.createElement('a');a.href=url;a.download='journal-'+entry.entry_date+'.txt';a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function openJournalText(entry){
+  const modal=$('#journalReadModal');
+  if(!modal||!entry)return;
+  $('#journalReadDate').textContent=new Date(entry.entry_date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  $('#journalReadContent').textContent=entry.content||'No journal text was saved for this day.';
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+  document.body.classList.add('journal-modal-open');
+  $('#closeJournalRead').focus();
+}
+function closeJournalText(){
+  const modal=$('#journalReadModal');
+  if(!modal)return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+  document.body.classList.remove('journal-modal-open');
+}
 $('#journalPrevMonth').onclick=()=>{journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()-1);renderJournalCalendar()};$('#journalNextMonth').onclick=()=>{journalCalendarMonth.setMonth(journalCalendarMonth.getMonth()+1);renderJournalCalendar()};
 $('#openJournalHistory').onclick=()=>{showPage('journalHistoryPage');loadJournalHistory()};
 $('#backToJournal').onclick=()=>showPage('journalPage');
+$('#closeJournalRead').onclick=closeJournalText;
+$('#journalReadModal').addEventListener('click',e=>{if(e.target.matches('[data-close-journal]'))closeJournalText()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#journalReadModal')?.classList.contains('open'))closeJournalText()});
+
 $('#editjournal').onclick=()=>{$('#journaltext').readOnly=false;$('#journaltext').focus();$('#savejournal').disabled=false;$('#journalstatus').textContent='Editing enabled. Press Save journal when finished.'};
 
 $('#savejournal').onclick=async()=>{if($('#journaltext').readOnly)return;let content=$('#journaltext').value;let target=editingJournal||journal;let r=target?await db.from('journal_entries').update({content}).eq('id',target.id):await db.from('journal_entries').insert({content,entry_date:today});if(r.error)return error(r.error);$('#journalstatus').textContent='Saved to your account ✓';editingJournal=null;$('#journaltext').readOnly=true;$('#savejournal').disabled=true;$('#editjournal').disabled=false;await load();await loadJournalHistory()};
