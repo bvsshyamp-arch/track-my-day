@@ -39,6 +39,13 @@
 <div class="section">Task & habit completion · last 7 days</div><div class="card"><div id="completionChart" class="chart"></div><div class="chart-legend"><span><i class="legend-dot" style="background:#8b9cff"></i>Tasks</span><span><i class="legend-dot" style="background:#43d9a3"></i>Habits</span></div><p class="muted" id="completionChartCaption">Daily completion percentages.</p></div>
 <div class="section">Consistency calendar</div><div class="card"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="calendarMonth"></strong><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><p class="muted">Highlighted days = at least 30 minutes of study or one completed task.</p></div>
 <div class="section">Rank progression map</div><div class="card rank-map" id="rankMap"></div>
+<div class="section">Data backup</div>
+<div class="card" id="backupCard">
+  <h3 style="margin:0 0 6px">Keep a copy of your progress</h3>
+  <p class="muted" style="margin:0 0 12px">Download your tasks, habits, goals, study history, journal, mood and XP data as a private JSON file.</p>
+  <button class="primary" id="downloadBackupBtn">⬇ Download my backup</button>
+  <p class="muted" id="backupStatus" role="status" style="margin:10px 0 0">Your backup will be downloaded to this device.</p>
+</div>
 </section><section class="page" id="tasksHabitsPage"><div class="welcome"><div><h2>Tasks & Habits</h2><p class="muted">Manage your daily tasks and build consistent habits.</p></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
 <section class="page" id="journalPage"><div class="welcome"><div><h2>Journal & Mood</h2><p class="muted">A private space for daily reflections.</p></div></div><div class="card"><p class="muted" id="journaldate"></p><textarea class="journal" id="journaltext" placeholder="What happened today? What's on your mind?" readonly></textarea><div class="add" style="justify-content:space-between;align-items:center"><span class="muted" id="journalstatus">Saved to your account after you press Save.</span><button class="secondary" id="editjournal">Edit</button><button class="primary" id="savejournal" disabled>Save journal</button><button class="secondary" id="openJournalHistory">View journal history</button></div><div class="section">How are you feeling?</div><div class="moods" id="moods2"></div></div></section><section class="page" id="journalHistoryPage"><div class="welcome"><div><h2>Journal History</h2><p class="muted">Your saved reflections, arranged by date.</p></div><button class="secondary" id="backToJournal">Back to journal</button></div><div class="card"><div class="calendar-head"><button class="secondary" id="journalPrevMonth">‹</button><strong id="journalCalendarMonth"></strong><button class="secondary" id="journalNextMonth">›</button></div><div class="calendar" id="journalCalendar"></div><p class="muted">Tap a date with a mood marker to open that day’s journal as a .txt file.</p></div></section>
 <section class="page" id="studyPage"><div class="card"><h3>Study tracker</h3>
@@ -360,6 +367,84 @@ async function enter(user){$('#auth').classList.add('hidden');$('#app').style.di
 $('#signup').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6)return message('Enter a valid email and password of at least 6 characters.','error');message('Creating account…');let {data,error:e}=await db.auth.signUp({email,password});if(e)return message(e.message,'error');if(data.session)enter(data.user);else message('Account created. Check your email for a confirmation link, then sign in.','ok')};
 $('#signin').onclick=async()=>{let email=$('#email').value.trim(),password=$('#password').value;if(!email||!password)return message('Enter your email and password.','error');message('Signing in…');let {data,error:e}=await db.auth.signInWithPassword({email,password});if(e)return message(e.message,'error');enter(data.user)};
 $('#signout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.getSession().then(({data,error:e})=>{if(e)return error(e);if(data.session)enter(data.session.user)});
+
+
+// MANUAL ACCOUNT BACKUP — downloads only the signed-in user's records.
+const BACKUP_TABLES = [
+  'tasks','habits','habit_completions','goals','study_sessions',
+  'journal_entries','mood_entries','xp_events','user_achievements',
+  'xp_daily_settings','xp_daily_processed'
+];
+
+async function downloadManualBackup() {
+  const button = $('#downloadBackupBtn');
+  const status = $('#backupStatus');
+  if (!button || button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = 'Preparing backup…';
+  status.textContent = 'Reading your account data. Please keep this page open.';
+
+  try {
+    const { data: authData, error: authError } = await db.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user;
+    if (!user) throw new Error('Please sign in again before creating a backup.');
+
+    const tables = {};
+    for (const table of BACKUP_TABLES) {
+      const rows = [];
+      const pageSize = 1000;
+      let from = 0;
+
+      while (true) {
+        const { data, error: queryError } = await db
+          .from(table)
+          .select('*')
+          .eq('user_id', user.id)
+          .range(from, from + pageSize - 1);
+
+        if (queryError) throw new Error(`Could not back up ${table}: ${queryError.message}`);
+        const page = data || [];
+        rows.push(...page);
+        if (page.length < pageSize) break;
+        from += pageSize;
+      }
+      tables[table] = rows;
+    }
+
+    const backup = {
+      format: 'track-my-day-manual-backup',
+      version: 1,
+      created_at: new Date().toISOString(),
+      user_id: user.id,
+      tables
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const date = new Date().toISOString().slice(0, 10);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `track-my-day-backup-${date}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    const total = BACKUP_TABLES.reduce((sum, table) => sum + tables[table].length, 0);
+    status.textContent = `Backup downloaded successfully · ${total} records across ${BACKUP_TABLES.length} tables. Store the JSON file somewhere private.`;
+  } catch (e) {
+    console.error('Manual backup failed:', e);
+    status.textContent = `Backup failed: ${e.message || 'Unknown error'}. No records were changed.`;
+  } finally {
+    button.disabled = false;
+    button.textContent = '⬇ Download my backup';
+  }
+}
+
+$('#downloadBackupBtn').addEventListener('click', downloadManualBackup);
 
 // STUDY TIMER
 let studyElapsedMs = 0;
