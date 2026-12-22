@@ -44,6 +44,13 @@
   <h3 style="margin:0 0 6px">Keep a copy of your progress</h3>
   <p class="muted" style="margin:0 0 12px">Download your tasks, habits, goals, study history, journal, mood and XP data as a private JSON file.</p>
   <button class="primary" id="downloadBackupBtn">⬇ Download my backup</button>
+  <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+    <h3 style="margin:0 0 6px">Restore a backup</h3>
+    <p class="muted" style="margin:0 0 10px">Choose a Track My Day JSON backup. Missing records will be added; existing records will not be overwritten.</p>
+    <input class="field" id="restoreBackupFile" type="file" accept=".json,application/json" aria-label="Choose Track My Day backup JSON file">
+    <button class="secondary" id="restoreBackupBtn" disabled>↻ Restore selected backup</button>
+    <p class="muted" id="restoreStatus" role="status" style="margin:10px 0 0">No backup file selected.</p>
+  </div>
   <p class="muted" id="backupStatus" role="status" style="margin:10px 0 0">Your backup will be downloaded to this device.</p>
 </div>
 </section><section class="page" id="tasksHabitsPage"><div class="welcome"><div><h2>Tasks & Habits</h2><p class="muted">Manage your daily tasks and build consistent habits.</p></div></div><div class="section">Today's tasks</div><div class="card"><div id="tasks"></div><div class="add"><input class="field" id="tasktitle" placeholder="Add a task..."><button class="primary" id="addtask">Add</button></div></div><div class="section">Habits</div><div class="card"><div id="habits"></div><div class="add"><input class="field" id="habitname" placeholder="Add a habit..."><button class="primary" id="addhabit">Add</button></div></div></section>
@@ -445,6 +452,164 @@ async function downloadManualBackup() {
 }
 
 $('#downloadBackupBtn').addEventListener('click', downloadManualBackup);
+
+
+// MANUAL BACKUP RESTORE — merge-only, never deletes or overwrites existing rows.
+const RESTORE_CONFLICT_KEYS = {
+  xp_daily_settings: ['user_id', 'effective_from'],
+  xp_daily_processed: ['user_id', 'activity_date']
+};
+
+let selectedRestoreBackup = null;
+
+function restoreRowKey(row, keys) {
+  return keys.map(key => String(row[key] ?? '')).join('::');
+}
+
+$('#restoreBackupFile').addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  const button = $('#restoreBackupBtn');
+  const status = $('#restoreStatus');
+  selectedRestoreBackup = null;
+  button.disabled = true;
+
+  if (!file) {
+    status.textContent = 'No backup file selected.';
+    return;
+  }
+
+  try {
+    const raw = await file.text();
+    const backup = JSON.parse(raw);
+    if (!backup || backup.format !== 'track-my-day-manual-backup' || backup.version !== 1 || !backup.tables || typeof backup.tables !== 'object') {
+      throw new Error('This is not a supported Track My Day backup file.');
+    }
+
+    for (const table of BACKUP_TABLES) {
+      if (!Array.isArray(backup.tables[table])) {
+        throw new Error(`The backup is missing a valid "${table}" table.`);
+      }
+      for (const row of backup.tables[table]) {
+        if (!row || typeof row !== 'object' || Array.isArray(row) || !row.user_id) {
+          throw new Error(`The backup contains an invalid record in "${table}".`);
+        }
+      }
+    }
+
+    selectedRestoreBackup = backup;
+    const total = BACKUP_TABLES.reduce((sum, table) => sum + backup.tables[table].length, 0);
+    status.textContent = `Backup checked · ${total} records across ${BACKUP_TABLES.length} tables. Ready to restore.`;
+    button.disabled = false;
+  } catch (error) {
+    status.textContent = `Could not read backup: ${error.message}`;
+  }
+});
+
+async function restoreManualBackup() {
+  const button = $('#restoreBackupBtn');
+  const status = $('#restoreStatus');
+  if (!selectedRestoreBackup || button.disabled) return;
+
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError) {
+    status.textContent = `Restore failed: ${authError.message}`;
+    return;
+  }
+  const user = authData?.user;
+  if (!user) {
+    status.textContent = 'Please sign in before restoring a backup.';
+    return;
+  }
+
+  const backup = selectedRestoreBackup;
+  const total = BACKUP_TABLES.reduce((sum, table) => sum + backup.tables[table].length, 0);
+  const sourceAccount = backup.user_id === user.id ? 'the currently signed-in account' : 'a different account';
+  const confirmed = window.confirm(
+    `Restore ${total} records from this backup into ${sourceAccount}?\\n\\n` +
+    'Only records that do not already exist will be added. Existing records will not be overwritten or deleted. ' +
+    'The backup account ID will be mapped to your currently signed-in account. Continue?'
+  );
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = 'Restoring…';
+  status.textContent = 'Checking existing records and importing missing records. Please keep this page open.';
+
+  const insertedCounts = {};
+  let currentTable = '';
+  try {
+    // Parent records first, habit completions after habits.
+    const restoreOrder = [
+      'tasks', 'habits', 'goals', 'study_sessions', 'journal_entries',
+      'mood_entries', 'xp_events', 'user_achievements',
+      'xp_daily_settings', 'xp_daily_processed', 'habit_completions'
+    ];
+
+    for (const table of restoreOrder) {
+      currentTable = table;
+      const sourceRows = backup.tables[table];
+      const mappedRows = sourceRows.map(row => ({ ...row, user_id: user.id }));
+      if (!mappedRows.length) {
+        insertedCounts[table] = 0;
+        continue;
+      }
+
+      const keys = RESTORE_CONFLICT_KEYS[table] || ['id'];
+      const existingKeys = new Set();
+      const pageSize = 500;
+
+      // Read current keys in pages, so this merge never updates existing records.
+      if (keys.length === 1 && keys[0] === 'id') {
+        const ids = mappedRows.map(row => row.id).filter(Boolean);
+        if (ids.length !== mappedRows.length) {
+          throw new Error(`A record in "${table}" is missing its ID.`);
+        }
+        for (let i = 0; i < ids.length; i += pageSize) {
+          const batch = ids.slice(i, i + pageSize);
+          const { data, error } = await db.from(table).select('id').eq('user_id', user.id).in('id', batch);
+          if (error) throw error;
+          for (const row of data || []) existingKeys.add(String(row.id));
+        }
+      } else {
+        const selectColumns = keys.join(',');
+        let from = 0;
+        while (true) {
+          const { data, error } = await db.from(table).select(selectColumns)
+            .eq('user_id', user.id).range(from, from + pageSize - 1);
+          if (error) throw error;
+          const rows = data || [];
+          for (const row of rows) existingKeys.add(restoreRowKey(row, keys));
+          if (rows.length < pageSize) break;
+          from += pageSize;
+        }
+      }
+
+      const missingRows = mappedRows.filter(row => !existingKeys.has(restoreRowKey(row, keys)));
+      let inserted = 0;
+      for (let i = 0; i < missingRows.length; i += 100) {
+        const batch = missingRows.slice(i, i + 100);
+        const { error } = await db.from(table).insert(batch);
+        if (error) throw error;
+        inserted += batch.length;
+      }
+      insertedCounts[table] = inserted;
+    }
+
+    const added = Object.values(insertedCounts).reduce((sum, count) => sum + count, 0);
+    status.textContent = `Restore complete · ${added} missing records added. Existing records were left unchanged.`;
+    await load();
+    if (typeof loadJournalHistory === 'function') await loadJournalHistory();
+  } catch (error) {
+    console.error('Manual backup restore failed:', error);
+    const added = Object.values(insertedCounts).reduce((sum, count) => sum + count, 0);
+    status.textContent = `Restore stopped at "${currentTable}": ${error.message || 'Unknown error'}. ${added} records may already have been added; no existing records were overwritten or deleted.`;
+  } finally {
+    button.disabled = !selectedRestoreBackup;
+    button.textContent = '↻ Restore selected backup';
+  }
+}
+
+$('#restoreBackupBtn').addEventListener('click', restoreManualBackup);
 
 // STUDY TIMER
 let studyElapsedMs = 0;
